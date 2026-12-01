@@ -1,0 +1,323 @@
+/* =========================================================
+   CADASTRO DE ALUNOS
+   Utiliza as variáveis globais definidas em base.css
+========================================================= */
+
+.aluno-form-page {
+    width: min(100%, 980px);
+    margin: 0 auto;
+    padding: 12px 0 40px;
+    color: var(--text-body);
+}
+
+/* Cabeçalho */
+.aluno-form-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 24px;
+    margin-bottom: 30px;
+}
+
+.aluno-form-heading {
+    min-width: 0;
+}
+
+.aluno-form-eyebrow {
+    display: inline-block;
+    margin-bottom: 9px;
+    color: var(--text-muted);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.1px;
+}
+
+.aluno-form-heading h1 {
+    margin: 0 0 9px;
+    color: var(--text-title);
+    font-size: clamp(26px, 3vw, 34px);
+    line-height: 1.2;
+}
+
+.aluno-form-heading p {
+    margin: 0;
+    color: var(--text-muted);
+    font-size: 14px;
+}
+
+.aluno-form-back {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 42px;
+    padding: 9px 14px;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    background: var(--bg-card);
+    color: var(--text-body);
+    font-size: 13px;
+    font-weight: 600;
+    transition: var(--transition);
+}
+
+.aluno-form-back:hover {
+    border-color: var(--border-hover);
+    background: var(--bg-main);
+    opacity: 1;
+}
+
+.aluno-form-back span {
+    font-size: 18px;
+    line-height: 1;
+}
+
+/* Cartão do formulário */
+.aluno-form-card {
+    overflow: hidden;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-lg);
+    background: var(--bg-card);
+    box-shadow: var(--shadow-lg);
+}
+
+.aluno-form-card-header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 23px 28px;
+    border-bottom: 1px solid var(--border-color);
+    background: var(--bg-card);
+}
+
+.aluno-form-icon {
+    display: flex;
+    flex: 0 0 42px;
+    align-items: center;
+    justify-content: center;
+    width: 42px;
+    height: 42px;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    background: var(--bg-main);
+    color: var(--text-title);
+    font-size: 25px;
+    font-weight: 400;
+}
+
+.aluno-form-card-header h2 {
+    margin: 0 0 4px;
+    color: var(--text-title);
+    font-size: 17px;
+}
+
+.aluno-form-card-header p {
+    margin: 0;
+    color: var(--text-muted);
+    font-size: 13px;
+}
+
+/* Campos */
+.aluno-form {
+    padding: 28px;
+}
+
+.aluno-form-fields {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 22px 20px;
+}
+
+.aluno-form-field {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: 7px;
+}
+
+.aluno-form-field label {
+    color: var(--text-title);
+    font-size: 13px;
+    font-weight: 650;
+}
+
+.aluno-form-field input,
+.aluno-form-field select,
+.aluno-form-field textarea {
+    width: 100%;
+    min-height: 44px;
+    padding: 10px 12px;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    outline: none;
+    background: var(--bg-card);
+    color: var(--text-body);
+    font: inherit;
+    font-size: 14px;
+    transition: var(--transition);
+}
+
+.aluno-form-field textarea {
+    min-height: 110px;
+    resize: vertical;
+}
+
+.aluno-form-field input::placeholder,
+.aluno-form-field textarea::placeholder {
+    color: var(--text-muted);
+    opacity: .75;
+}
+
+.aluno-form-field input:focus,
+.aluno-form-field select:focus,
+.aluno-form-field textarea:focus {
+    border-color: var(--text-muted);
+    box-shadow: var(--focus-ring);
+}
+
+.aluno-form-field input[type="checkbox"],
+.aluno-form-field input[type="radio"] {
+    width: auto;
+    min-height: auto;
+    accent-color: var(--primary-main);
+}
+
+.aluno-form-field:has(input[type="checkbox"]),
+.aluno-form-field:has(input[type="radio"]) {
+    flex-direction: row;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.aluno-form-help {
+    color: var(--text-muted);
+    font-size: 12px;
+    line-height: 1.45;
+}
+
+.aluno-form-errors,
+.aluno-form-field-errors {
+    color: var(--danger-main);
+    font-size: 12px;
+}
+
+.aluno-form-errors {
+    margin-bottom: 20px;
+    padding: 12px 14px;
+    border: 1px solid var(--danger-border);
+    border-radius: var(--radius-md);
+    background: var(--danger-bg);
+}
+
+.aluno-form-field.has-error input,
+.aluno-form-field.has-error select,
+.aluno-form-field.has-error textarea {
+    border-color: var(--danger-main);
+}
+
+.aluno-form-field-errors ul,
+.aluno-form-errors ul {
+    margin: 0;
+    padding-left: 18px;
+}
+
+/* Ações */
+.aluno-form-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 12px;
+    margin-top: 30px;
+    padding-top: 22px;
+    border-top: 1px solid var(--border-color);
+}
+
+.aluno-form-cancel,
+.aluno-form-submit {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    min-height: 44px;
+    padding: 10px 18px;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    font: inherit;
+    font-size: 13px;
+    font-weight: 650;
+    cursor: pointer;
+    transition: var(--transition);
+}
+
+.aluno-form-cancel {
+    background: var(--bg-card);
+    color: var(--text-body);
+}
+
+.aluno-form-cancel:hover {
+    border-color: var(--border-hover);
+    background: var(--bg-main);
+    opacity: 1;
+}
+
+.aluno-form-submit {
+    border-color: var(--primary-main);
+    background: var(--primary-main);
+    color: var(--text-light);
+}
+
+.aluno-form-submit:hover {
+    border-color: var(--primary-hover);
+    background: var(--primary-hover);
+}
+
+.aluno-form-submit span {
+    font-size: 17px;
+    line-height: 1;
+}
+
+/* Responsividade */
+@media (max-width: 700px) {
+    .aluno-form-page {
+        padding-top: 4px;
+    }
+
+    .aluno-form-header {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 16px;
+        margin-bottom: 22px;
+    }
+
+    .aluno-form-back {
+        align-self: flex-start;
+    }
+
+    .aluno-form-fields {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 18px;
+    }
+
+    .aluno-form-card-header,
+    .aluno-form {
+        padding: 20px;
+    }
+}
+
+@media (max-width: 420px) {
+    .aluno-form-card-header,
+    .aluno-form {
+        padding: 17px;
+    }
+
+    .aluno-form-actions {
+        flex-direction: column-reverse;
+        align-items: stretch;
+    }
+
+    .aluno-form-cancel,
+    .aluno-form-submit {
+        width: 100%;
+    }
+}

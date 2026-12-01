@@ -1,134 +1,156 @@
-
 {% extends "base.html" %}
+{% load static %}
+
+{% block title %}Alunos | ClassPlanner{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'core/styles/alunos.css' %}">
+{% endblock %}
 
 {% block content %}
 
-<h1>Olá {{ professor.nome_exibicao }}!</h1>
+<div class="alunos-page">
 
-<p>
-    Esta é a área de alunos, onde você pode organizar
-    as informações e acompanhar os Diários de Bordo.
-</p>
-
-<p>
-    <a href="{% url 'cadastrar_aluno' %}">
-        Cadastrar aluno
-    </a>
-</p>
-
-<h2>Alunos cadastrados</h2>
-
-<!-- Área de pesquisa -->
-<section id="area-pesquisa">
-
-    <form method="GET" id="form-pesquisa">
-
-        <label for="busca">Pesquisar aluno:</label>
-
-        <input
-            type="text"
-            name="q"
-            id="busca"
-            placeholder="Digite o nome do aluno..."
-            value="{{ busca }}"
-        >
-
-        <button type="submit" id="botao-pesquisar">
-            Pesquisar
-        </button>
-
-    </form>
-
-</section>
-
-<!-- Área de filtros -->
-<section id="area-filtros">
-
-    <h3>Filtrar alunos por disciplina</h3>
-
-    <form method="GET" id="form-filtros">
-
-        <!-- Mantém a pesquisa por nome ao filtrar -->
-        <input
-            type="hidden"
-            name="q"
-            value="{{ busca }}"
-        >
-
-        <div id="lista-disciplinas-filtro">
-
-            {% for disciplina in disciplinas %}
-
-                <label class="filtro-disciplina">
-                    <input
-                        type="checkbox"
-                        name="disciplinas"
-                        value="{{ disciplina.id }}"
-                        {% if disciplina.id|stringformat:"s" in disciplinas_selecionadas %}checked{% endif %}
-                    >
-
-                    {{ disciplina.nome }}
-                </label>
-
-            {% empty %}
-
-                <p>Você ainda não possui disciplinas cadastradas.</p>
-
-            {% endfor %}
-
+    <header class="alunos-header">
+        <div class="alunos-header-text">
+            <span class="alunos-eyebrow">GESTÃO DE ALUNOS</span>
+            <h1>Olá, {{ professor.nome_exibicao }}!</h1>
+            <p>
+                Organize as informações dos seus alunos e acompanhe
+                os respectivos Diários de Bordo.
+            </p>
         </div>
 
-        <button type="submit" id="botao-filtrar">
-            Filtrar
-        </button>
-
-    </form>
-
-    <p>
-        <a href="{% url 'lista_alunos' %}" id="limpar-filtros">
-            Limpar pesquisa e filtros
+        <a href="{% url 'cadastrar_aluno' %}" class="alunos-btn alunos-btn-primary">
+            <span aria-hidden="true">＋</span>
+            Cadastrar aluno
         </a>
-    </p>
+    </header>
 
-</section>
+    <section class="alunos-section" aria-labelledby="titulo-alunos">
+        <div class="alunos-section-heading">
+            <div>
+                <span class="alunos-eyebrow">SEU CADASTRO</span>
+                <h2 id="titulo-alunos">Alunos cadastrados</h2>
+                <p>Pesquise pelo nome ou refine a lista por disciplina.</p>
+            </div>
 
-<!-- Resultados -->
-<section id="resultados-alunos">
+            <span class="alunos-count">
+                {{ alunos|length }} resultado{{ alunos|length|pluralize }}
+            </span>
+        </div>
 
-    <h3>Resultados</h3>
+        <div class="alunos-tools">
+            <section class="alunos-tool-card alunos-search-card" aria-label="Pesquisar alunos">
+                <form method="GET" id="form-pesquisa" class="alunos-search-form">
+                    <label for="busca">Pesquisar aluno</label>
+                    <div class="alunos-search-control">
+                        <span class="alunos-search-icon" aria-hidden="true">⌕</span>
+                        <input
+                            type="text"
+                            name="q"
+                            id="busca"
+                            placeholder="Digite o nome do aluno..."
+                            value="{{ busca }}"
+                        >
+                        <button type="submit" id="botao-pesquisar" class="alunos-btn alunos-btn-primary">
+                            Pesquisar
+                        </button>
+                    </div>
+                </form>
+            </section>
 
-    {% for aluno in alunos %}
+            <section class="alunos-tool-card alunos-filter-card" aria-labelledby="titulo-filtros">
+                <div class="alunos-filter-heading">
+                    <div>
+                        <h3 id="titulo-filtros">Filtrar por disciplina</h3>
+                        <p>Selecione uma ou mais disciplinas.</p>
+                    </div>
+                    <span class="alunos-filter-icon" aria-hidden="true">☷</span>
+                </div>
 
-        <article class="aluno-card">
+                <form method="GET" id="form-filtros">
+                    <input type="hidden" name="q" value="{{ busca }}">
 
-            <h3>
-                <a href="{% url 'detalhe_aluno' aluno_id=aluno.id %}">
-                    {{ aluno.nome_completo }}
-                </a>
-            </h3>
+                    <div id="lista-disciplinas-filtro" class="alunos-disciplines">
+                        {% for disciplina in disciplinas %}
+                            <label class="filtro-disciplina">
+                                <input
+                                    type="checkbox"
+                                    name="disciplinas"
+                                    value="{{ disciplina.id }}"
+                                    {% if disciplina.id|stringformat:"s" in disciplinas_selecionadas %}checked{% endif %}
+                                >
+                                <span>{{ disciplina.nome }}</span>
+                            </label>
+                        {% empty %}
+                            <p class="alunos-no-disciplines">
+                                Você ainda não possui disciplinas cadastradas.
+                            </p>
+                        {% endfor %}
+                    </div>
 
-            <p>Telefone: {{ aluno.telefone }}</p>
+                    <div class="alunos-filter-actions">
+                        <button type="submit" id="botao-filtrar" class="alunos-btn alunos-btn-secondary">
+                            Aplicar filtros
+                        </button>
+                        <a href="{% url 'lista_alunos' %}" id="limpar-filtros" class="alunos-clear-link">
+                            Limpar pesquisa e filtros
+                        </a>
+                    </div>
+                </form>
+            </section>
+        </div>
 
-            <a href="{% url 'editar_aluno' aluno_id=aluno.id %}">
-                Editar informações
-            </a>
+        <section id="resultados-alunos" class="alunos-results" aria-labelledby="titulo-resultados">
+            <div class="alunos-results-heading">
+                <h3 id="titulo-resultados">Resultados</h3>
+                <span>Lista de alunos</span>
+            </div>
 
-        </article>
+            {% for aluno in alunos %}
+                <article class="aluno-card">
+                    <div class="aluno-avatar" aria-hidden="true">
+                        {{ aluno.nome_completo|first|upper }}
+                    </div>
 
-    {% empty %}
+                    <div class="aluno-info">
+                        <h4>
+                            <a href="{% url 'detalhe_aluno' aluno_id=aluno.id %}">
+                                {{ aluno.nome_completo }}
+                            </a>
+                        </h4>
+                        <p>
+                            <span class="aluno-info-label">Telefone</span>
+                            {{ aluno.telefone|default:"Não informado" }}
+                        </p>
+                    </div>
 
-        <p>
-            Nenhum aluno encontrado com os critérios selecionados.
-        </p>
+                    <a href="{% url 'editar_aluno' aluno_id=aluno.id %}" class="alunos-edit-link">
+                        Editar informações
+                        <span aria-hidden="true">→</span>
+                    </a>
+                </article>
+            {% empty %}
+                <div class="alunos-empty-state">
+                    <span class="alunos-empty-icon" aria-hidden="true">⌕</span>
+                    <h4>Nenhum aluno encontrado</h4>
+                    <p>Não encontramos alunos com os critérios selecionados. Experimente alterar a pesquisa ou limpar os filtros.</p>
+                    <a href="{% url 'lista_alunos' %}" class="alunos-btn alunos-btn-secondary">
+                        Limpar filtros
+                    </a>
+                </div>
+            {% endfor %}
+        </section>
+    </section>
 
-    {% endfor %}
+    <footer class="alunos-footer">
+        <a href="{% url 'painel' %}" class="alunos-back-link">
+            <span aria-hidden="true">←</span>
+            Voltar ao painel
+        </a>
+    </footer>
 
-</section>
-
-<p>
-    <a href="{% url 'painel' %}">
-        Voltar ao painel
-    </a>
-</p>
+</div>
 
 {% endblock %}

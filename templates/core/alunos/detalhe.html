@@ -1,201 +1,159 @@
-
 {% extends "base.html" %}
 {% load static %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'core/styles/detalhe.css' %}">
+{% endblock %}
+
 {% block content %}
+<div class="aluno-detalhe-page">
 
-<style>
-    .temas-container {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 8px;
-        margin-top: 12px;
-    }
+    <header class="aluno-detalhe-header">
+        <div class="aluno-detalhe-heading">
+            <span class="aluno-detalhe-eyebrow">GESTÃO DE ALUNOS</span>
+            <h1>Detalhe do aluno</h1>
+            <p>Consulte as informações, os temas conhecidos e as disciplinas deste aluno.</p>
+        </div>
 
-    .tema-chip {
-        display: inline-flex;
-        align-items: center;
-        padding: 6px 12px;
-        border-radius: 20px;
-        background-color: #dbeafe;
-        color: #1d4ed8;
-        border: 1px solid #bfdbfe;
-        font-size: 13px;
-        font-weight: 600;
-    }
+        <div class="aluno-detalhe-header-actions">
+            <a class="detalhe-btn detalhe-btn-secondary" href="{% url 'lista_alunos' %}">
+                Voltar para alunos
+            </a>
+            <a class="detalhe-btn detalhe-btn-primary" href="{% url 'editar_aluno' aluno.id %}">
+                Editar aluno
+            </a>
+        </div>
+    </header>
 
-    .tema-disciplina {
-        display: block;
-        margin-top: 3px;
-        font-size: 12px;
-        color: #64748b;
-    }
+    <section class="detalhe-card aluno-identificacao">
+        <div class="aluno-identificacao-avatar" aria-hidden="true">
+            {{ aluno.nome_completo|first|upper }}
+        </div>
 
-    .temas-vazio {
-        color: #64748b;
-        font-size: 14px;
-    }
+        <div class="aluno-identificacao-info">
+            <span class="detalhe-section-eyebrow">ALUNO</span>
+            <h2>{{ aluno.nome_completo }}</h2>
+            <p>
+                <span class="aluno-dado-label">Telefone</span>
+                {% if aluno.telefone %}
+                    {{ aluno.telefone }}
+                {% else %}
+                    Não informado
+                {% endif %}
+            </p>
+        </div>
 
-    .matricula-card {
-        background: white;
-        border: 1px solid #e2e8f0;
-        border-radius: 12px;
-        padding: 22px;
-        margin: 18px 0;
-        box-shadow: 0 2px 5px rgba(0,0,0,.04);
-    }
+        <form
+            method="post"
+            action="{% url 'excluir_aluno' aluno.id %}"
+            class="form-excluir detalhe-form-excluir"
+            data-mensagem="Tem certeza que deseja excluir este aluno? Todas as matrículas e os diários de bordo vinculados também serão excluídos."
+        >
+            {% csrf_token %}
+            <button class="detalhe-btn detalhe-btn-danger" type="submit">
+                Excluir aluno
+            </button>
+        </form>
+    </section>
 
-    .matricula-card h3 {
-        margin-bottom: 12px;
-    }
-
-    .matricula-acoes {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 10px;
-        margin-top: 18px;
-    }
-
-    .matricula-btn {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        padding: 10px 16px;
-        border-radius: 8px;
-        font-weight: 600;
-        font-size: 14px;
-        text-decoration: none;
-        border: 1px solid transparent;
-        cursor: pointer;
-    }
-
-    .matricula-btn:hover {
-        opacity: .88;
-    }
-
-    .btn-diario {
-        color: #1d4ed8;
-        background: #eff6ff;
-        border-color: #bfdbfe;
-    }
-
-    .btn-financeiro {
-        color: white;
-        background: #2563eb;
-    }
-
-    .btn-excluir {
-        color: #dc2626;
-        background: #fef2f2;
-        border-color: #fecaca;
-    }
-</style>
-
-<h1>Detalhe do aluno</h1>
-
-<p>Nome: {{ aluno.nome_completo }}</p>
-<p>Telefone: {{ aluno.telefone }}</p>
-
-<p>
-    <a href="{% url 'editar_aluno' aluno.id %}">
-        Editar aluno
-    </a>
-</p>
-
-<form
-    method="post"
-    action="{% url 'excluir_aluno' aluno.id %}"
-    class="form-excluir"
-    data-mensagem="Tem certeza que deseja excluir este aluno? Todas as matrículas e os diários de bordo vinculados também serão excluídos."
->
-    {% csrf_token %}
-    <button type="submit">Excluir aluno</button>
-</form>
-
-<hr>
-
-<h2>Temas que conhece</h2>
-
-{% if temas_conhecidos %}
-    <div class="temas-container">
-        {% for tema in temas_conhecidos %}
+    <section class="detalhe-section">
+        <div class="detalhe-section-heading">
             <div>
-                <span class="tema-chip">
-                    {{ tema.nome }}
-                </span>
-                <span class="tema-disciplina">
-                    {{ tema.disciplina.nome }}
-                </span>
+                <span class="detalhe-section-eyebrow">CONHECIMENTO</span>
+                <h2>Temas que conhece</h2>
+                <p>Temas registrados nos diários de bordo deste aluno.</p>
             </div>
-        {% endfor %}
-    </div>
-{% else %}
-    <p class="temas-vazio">
-        Nenhum tema registrado nos diários deste aluno ainda.
-    </p>
-{% endif %}
+        </div>
 
-<hr>
-
-<p>
-    <a href="{% url 'matricular_aluno' aluno.id %}">
-        Matricular em disciplinas
-    </a>
-</p>
-
-<h2>Disciplinas matriculadas</h2>
-
-{% for matricula in matriculas %}
-    <section class="matricula-card">
-
-        <h3>{{ matricula.disciplina.nome }}</h3>
-
-        <p>
-            <strong>Início:</strong>
-            {{ matricula.data_inicio|date:"d/m/Y" }}
-        </p>
-
-        <div class="matricula-acoes">
-
-            <a
-                class="matricula-btn btn-diario"
-                href="{% url 'diario_aluno' aluno.id matricula.id %}"
-            >
-                Abrir Diário de Bordo
-            </a>
-
-            <a
-                class="matricula-btn btn-financeiro"
-                href="{% url 'financeiro_matricula' aluno.id matricula.id %}"
-            >
-                Financeiro
-            </a>
-
-            <form
-                method="post"
-                action="{% url 'excluir_matricula' aluno.id matricula.id %}"
-                class="form-excluir"
-                data-mensagem="Tem certeza que deseja excluir esta matrícula? O diário de bordo desta disciplina também será excluído."
-            >
-                {% csrf_token %}
-                <button
-                    type="submit"
-                    class="matricula-btn btn-excluir"
-                >
-                    Excluir matrícula
-                </button>
-            </form>
-
+        <div class="detalhe-card detalhe-temas-card">
+            {% if temas_conhecidos %}
+                <div class="temas-container">
+                    {% for tema in temas_conhecidos %}
+                        <div class="tema-item">
+                            <span class="tema-chip">{{ tema.nome }}</span>
+                            <span class="tema-disciplina">{{ tema.disciplina.nome }}</span>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <p class="temas-vazio">
+                    Nenhum tema registrado nos diários deste aluno ainda.
+                </p>
+            {% endif %}
         </div>
     </section>
 
-{% empty %}
-    <p>Este aluno ainda não possui disciplinas matriculadas.</p>
-{% endfor %}
+    <section class="detalhe-section">
+        <div class="detalhe-section-heading detalhe-matriculas-heading">
+            <div>
+                <span class="detalhe-section-eyebrow">VÍNCULOS ACADÊMICOS</span>
+                <h2>Disciplinas matriculadas</h2>
+                <p>Acesse o diário de bordo ou consulte o financeiro de cada matrícula.</p>
+            </div>
 
-<p>
-    <a href="{% url 'lista_alunos' %}">Voltar para alunos</a>
-</p>
+            <a class="detalhe-btn detalhe-btn-primary" href="{% url 'matricular_aluno' aluno.id %}">
+                Matricular em disciplinas
+            </a>
+        </div>
+
+        <div class="detalhe-matriculas-list">
+            {% for matricula in matriculas %}
+                <article class="matricula-card">
+                    <div class="matricula-card-info">
+                        <span class="detalhe-section-eyebrow">DISCIPLINA</span>
+                        <h3>{{ matricula.disciplina.nome }}</h3>
+                        <p>
+                            <strong>Início:</strong>
+                            {{ matricula.data_inicio|date:"d/m/Y" }}
+                        </p>
+                    </div>
+
+                    <div class="matricula-acoes">
+                        <a
+                            class="matricula-btn btn-diario"
+                            href="{% url 'diario_aluno' aluno.id matricula.id %}"
+                        >
+                            Abrir Diário de Bordo
+                        </a>
+
+                        <a
+                            class="matricula-btn btn-financeiro"
+                            href="{% url 'financeiro_matricula' aluno.id matricula.id %}"
+                        >
+                            Financeiro
+                        </a>
+
+                        <form
+                            method="post"
+                            action="{% url 'excluir_matricula' aluno.id matricula.id %}"
+                            class="form-excluir matricula-form-excluir"
+                            data-mensagem="Tem certeza que deseja excluir esta matrícula? O diário de bordo desta disciplina também será excluído."
+                        >
+                            {% csrf_token %}
+                            <button type="submit" class="matricula-btn btn-excluir">
+                                Excluir matrícula
+                            </button>
+                        </form>
+                    </div>
+                </article>
+            {% empty %}
+                <div class="detalhe-card detalhe-empty-state">
+                    <span class="detalhe-empty-icon" aria-hidden="true">—</span>
+                    <h3>Nenhuma disciplina matriculada</h3>
+                    <p>Este aluno ainda não possui disciplinas matriculadas.</p>
+                    <a class="detalhe-btn detalhe-btn-primary" href="{% url 'matricular_aluno' aluno.id %}">
+                        Matricular em disciplinas
+                    </a>
+                </div>
+            {% endfor %}
+        </div>
+    </section>
+
+    <footer class="aluno-detalhe-footer">
+        <a href="{% url 'lista_alunos' %}">Voltar para alunos</a>
+    </footer>
+
+</div>
 
 <script src="{% static 'core/js/confirmar_exclusao.js' %}" defer></script>
-
 {% endblock %}

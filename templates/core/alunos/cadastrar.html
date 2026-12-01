@@ -1,16 +1,67 @@
 {% extends "base.html" %}
+{% load static %}
+
+{% block title %}Cadastrar aluno | ClassPlanner{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'core/styles/alunos2.css' %}">
+{% endblock %}
 
 {% block content %}
-<h1>Cadastrar aluno</h1>
+<div class="aluno-form-page">
+    <header class="aluno-form-header">
+        <div class="aluno-form-heading">
+            <span class="aluno-form-eyebrow">GESTÃO DE ALUNOS</span>
+            <h1>Cadastrar aluno</h1>
+            <p>Preencha as informações abaixo para adicionar um aluno à sua lista.</p>
+        </div>
+        <a class="aluno-form-back" href="{% url 'lista_alunos' %}">
+            <span aria-hidden="true">←</span>
+            Voltar para alunos
+        </a>
+    </header>
 
-<form method="post">
-    {% csrf_token %}
-    {{ form.as_p }}
+    <section class="aluno-form-card" aria-labelledby="aluno-form-title">
+        <div class="aluno-form-card-header">
+            <div class="aluno-form-icon" aria-hidden="true">＋</div>
+            <div>
+                <h2 id="aluno-form-title">Informações do aluno</h2>
+                <p>Os campos disponíveis devem ser preenchidos conforme necessário.</p>
+            </div>
+        </div>
 
-    <button type="submit">Salvar aluno</button>
-</form>
+        <form method="post" class="aluno-form">
+            {% csrf_token %}
 
-<p>
-    <a href="{% url 'lista_alunos' %}">Voltar para alunos</a>
-</p>
+            {% if form.non_field_errors %}
+                <div class="aluno-form-errors" role="alert">
+                    {{ form.non_field_errors }}
+                </div>
+            {% endif %}
+
+            <div class="aluno-form-fields">
+                {% for field in form %}
+                    <div class="aluno-form-field{% if field.errors %} has-error{% endif %}">
+                        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                        {{ field }}
+                        {% if field.help_text %}
+                            <small class="aluno-form-help">{{ field.help_text }}</small>
+                        {% endif %}
+                        {% if field.errors %}
+                            <div class="aluno-form-field-errors" role="alert">{{ field.errors }}</div>
+                        {% endif %}
+                    </div>
+                {% endfor %}
+            </div>
+
+            <div class="aluno-form-actions">
+                <a class="aluno-form-cancel" href="{% url 'lista_alunos' %}">Cancelar</a>
+                <button class="aluno-form-submit" type="submit">
+                    Salvar aluno
+                    <span aria-hidden="true">→</span>
+                </button>
+            </div>
+        </form>
+    </section>
+</div>
 {% endblock %}
