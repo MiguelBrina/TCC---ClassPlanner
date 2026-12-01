@@ -1,20 +1,50 @@
 {% extends "base.html" %}
+{% load static %}
+
+{% block title %}Editar aluno | ClassPlanner{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'core/styles/editar_aluno.css' %}">
+{% endblock %}
 
 {% block content %}
-<h1>Editar aluno</h1>
+<div class="editar-aluno-page">
+    <header class="editar-aluno-header">
+        <div class="editar-aluno-heading">
+            <span class="editar-aluno-eyebrow">GESTÃO DE ALUNOS</span>
+            <h1>Editar aluno</h1>
+            <p>Atualize as informações de {{ aluno.nome_completo }}.</p>
+        </div>
 
-<p>Aluno: {{ aluno.nome_completo }}</p>
+        <a class="editar-aluno-back" href="{% url 'detalhe_aluno' aluno.id %}">
+            <span aria-hidden="true">←</span>
+            Voltar para o aluno
+        </a>
+    </header>
 
-<form method="post">
-    {% csrf_token %}
-    {{ form.as_p }}
+    <section class="editar-aluno-card" aria-labelledby="editar-aluno-title">
+        <div class="editar-aluno-card-header">
+            <div class="editar-aluno-icon" aria-hidden="true">✎</div>
+            <div>
+                <h2 id="editar-aluno-title">Informações do aluno</h2>
+                <p>Faça as alterações necessárias e salve os dados.</p>
+            </div>
+        </div>
 
-    <button type="submit">Salvar alterações</button>
-</form>
+        <form method="post" class="editar-aluno-form">
+            {% csrf_token %}
+            {{ form.as_p }}
 
-<p>
-    <a href="{% url 'detalhe_aluno' aluno.id %}">
-        Voltar para o aluno
-    </a>
-</p>
+            <div class="editar-aluno-actions">
+                <a class="editar-aluno-cancel" href="{% url 'detalhe_aluno' aluno.id %}">
+                    Cancelar
+                </a>
+                <button class="editar-aluno-submit" type="submit">
+                    Salvar alterações
+                    <span aria-hidden="true">→</span>
+                </button>
+            </div>
+        </form>
+    </section>
+</div>
 {% endblock %}

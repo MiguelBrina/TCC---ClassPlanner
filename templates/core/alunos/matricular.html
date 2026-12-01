@@ -1,21 +1,102 @@
 {% extends "base.html" %}
+{% load static %}
+
+{% block title %}Matricular aluno | ClassPlanner{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'core/styles/matricular.css' %}">
+{% endblock %}
 
 {% block content %}
-<h1>Matricular aluno</h1>
+<div class="matricular-aluno-page">
+    <header class="matricular-aluno-header">
+        <div class="matricular-aluno-heading">
+            <span class="matricular-aluno-eyebrow">GESTÃO DE ALUNOS</span>
+            <h1>Matricular aluno</h1>
+            <p>Selecione uma ou mais disciplinas disponíveis para vincular a <strong>{{ aluno.nome_completo }}</strong>.</p>
+        </div>
 
-<p>Aluno: {{ aluno.nome_completo }}</p>
+        <a class="matricular-aluno-back" href="{% url 'detalhe_aluno' aluno.id %}">
+            <span aria-hidden="true">←</span>
+            Voltar ao aluno
+        </a>
+    </header>
 
-<form method="post">
-    {% csrf_token %}
-    {{ form.non_field_errors }}
-    {{ form.as_p }}
+    <section class="matricular-aluno-card" aria-labelledby="matricular-form-title">
+        <div class="matricular-aluno-card-header">
+            <div class="matricular-aluno-icon" aria-hidden="true">
+                {{ aluno.nome_completo|first|upper }}
+            </div>
+            <div>
+                <h2 id="matricular-form-title">{{ aluno.nome_completo }}</h2>
+                <p>Defina as disciplinas, o valor mensal padrão e a data de início da matrícula.</p>
+            </div>
+        </div>
 
-    <button type="submit">Confirmar matrícula</button>
-</form>
+        <form method="post" class="matricular-aluno-form">
+            {% csrf_token %}
 
-<p>
-    <a href="{% url 'detalhe_aluno' aluno.id %}">
-        Cancelar e voltar ao aluno
-    </a>
-</p>
+            {% if form.non_field_errors %}
+                <div class="matricular-aluno-errors" role="alert">
+                    {{ form.non_field_errors }}
+                </div>
+            {% endif %}
+
+            <div class="matricular-aluno-fields">
+                <div class="matricular-aluno-field matricular-aluno-field-full{% if form.disciplinas.errors %} has-error{% endif %}">
+                    <span class="matricular-aluno-field-label">{{ form.disciplinas.label }}</span>
+
+                    {% if form.disciplinas.field.queryset.exists %}
+                        <div class="matricular-disciplinas-list" role="group" aria-label="{{ form.disciplinas.label }}">
+                            {{ form.disciplinas }}
+                        </div>
+                    {% else %}
+                        <p class="matricular-disciplinas-empty">
+                            Este aluno já está matriculado em todas as suas disciplinas cadastradas ou ainda não há disciplinas disponíveis.
+                        </p>
+                    {% endif %}
+
+                    {% if form.disciplinas.help_text %}
+                        <small class="matricular-aluno-help">{{ form.disciplinas.help_text }}</small>
+                    {% endif %}
+                    {% if form.disciplinas.errors %}
+                        <div class="matricular-aluno-field-errors" role="alert">{{ form.disciplinas.errors }}</div>
+                    {% endif %}
+                </div>
+
+                <div class="matricular-aluno-field{% if form.valor_mensal.errors %} has-error{% endif %}">
+                    <label for="{{ form.valor_mensal.id_for_label }}">{{ form.valor_mensal.label }}</label>
+                    {{ form.valor_mensal }}
+                    {% if form.valor_mensal.help_text %}
+                        <small class="matricular-aluno-help">{{ form.valor_mensal.help_text }}</small>
+                    {% endif %}
+                    {% if form.valor_mensal.errors %}
+                        <div class="matricular-aluno-field-errors" role="alert">{{ form.valor_mensal.errors }}</div>
+                    {% endif %}
+                </div>
+
+                <div class="matricular-aluno-field{% if form.data_inicio.errors %} has-error{% endif %}">
+                    <label for="{{ form.data_inicio.id_for_label }}">{{ form.data_inicio.label }}</label>
+                    {{ form.data_inicio }}
+                    {% if form.data_inicio.help_text %}
+                        <small class="matricular-aluno-help">{{ form.data_inicio.help_text }}</small>
+                    {% endif %}
+                    {% if form.data_inicio.errors %}
+                        <div class="matricular-aluno-field-errors" role="alert">{{ form.data_inicio.errors }}</div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="matricular-aluno-actions">
+                <a class="matricular-aluno-cancel" href="{% url 'detalhe_aluno' aluno.id %}">
+                    Cancelar e voltar ao aluno
+                </a>
+                <button class="matricular-aluno-submit" type="submit">
+                    Confirmar matrícula
+                    <span aria-hidden="true">→</span>
+                </button>
+            </div>
+        </form>
+    </section>
+</div>
 {% endblock %}
