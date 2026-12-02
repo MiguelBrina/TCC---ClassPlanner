@@ -11,19 +11,34 @@ class FormularioCadastro(forms.Form):
     )
 
     def signup(self, request, user):
-        user.first_name = self.cleaned_data["nome"]
+        # Guarda o nome completo informado durante o cadastro.
+        nome_completo = self.cleaned_data["nome"].strip()
+
+        user.first_name = nome_completo
         user.save()
 
+        # Garante que o professor exista.
         Professor.objects.get_or_create(
             usuario=user
         )
 
 
 class ConfiguracaoAgendaForm(forms.Form):
+
+    # Agora o nome de exibição é obrigatório.
     nome_exibicao = forms.CharField(
         label="Como você quer ser chamado?",
         max_length=100,
-        required=False,
+        required=True,
+        strip=True,
+        widget=forms.TextInput(attrs={
+            "placeholder": "Digite seu nome de exibição",
+            "autocomplete": "name",
+        }),
+        error_messages={
+            "required": "O nome de exibição é obrigatório.",
+            "max_length": "O nome deve ter no máximo 100 caracteres.",
+        },
     )
 
     dias = forms.CharField(
@@ -35,6 +50,16 @@ class ConfiguracaoAgendaForm(forms.Form):
         required=False,
         widget=forms.HiddenInput()
     )
+
+    def clean_nome_exibicao(self):
+        nome = self.cleaned_data["nome_exibicao"].strip()
+
+        if not nome:
+            raise forms.ValidationError(
+                "Informe um nome de exibição para continuar."
+            )
+
+        return nome
 
     def clean_dias(self):
         valor = self.cleaned_data.get("dias", "")
@@ -141,7 +166,8 @@ class DisponibilidadeForm(forms.ModelForm):
 
 class ExclusaoContaForm(forms.Form):
     nome_exibicao = forms.CharField(
-        label="Digite seu nome de exibição para confirmar"
+        label="Digite seu nome de exibição para confirmar",
+        strip=True,
     )
 
     def __init__(self, *args, professor=None, **kwargs):
@@ -149,9 +175,12 @@ class ExclusaoContaForm(forms.Form):
         self.professor = professor
 
     def clean_nome_exibicao(self):
-        nome = self.cleaned_data["nome_exibicao"]
+        nome = self.cleaned_data["nome_exibicao"].strip()
 
-        if nome != self.professor.nome_exibicao:
+        if (
+            self.professor is None
+            or nome != self.professor.nome_exibicao
+        ):
             raise forms.ValidationError(
                 "O nome informado não corresponde ao seu nome de exibição."
             )

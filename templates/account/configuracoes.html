@@ -13,10 +13,38 @@
         <h1>Configurações</h1>
 
         <p>
-            Personalize sua experiência de estudos no ClassPlanner.
+            Personalize sua experiência no ClassPlanner.
         </p>
     </header>
 
+    <!-- DADOS DA CONTA -->
+    <section class="configuracao-card">
+
+        <h2>Dados da conta</h2>
+
+        <p class="configuracao-descricao">
+            Confira o endereço de e-mail associado à sua conta.
+        </p>
+
+        <div class="form-group">
+
+            <label for="email-conta">
+                E-mail cadastrado
+            </label>
+
+            <input
+                type="email"
+                id="email-conta"
+                value="{{ email_usuario }}"
+                readonly
+            >
+
+        </div>
+
+    </section>
+
+
+    <!-- FORMULÁRIO DE CONFIGURAÇÃO -->
     <form
         method="post"
         id="configuracao-form"
@@ -46,7 +74,7 @@
             <h2>Dias da semana</h2>
 
             <p class="configuracao-descricao">
-                Selecione os dias em que você pretende estudar.
+                Selecione os dias em que você pretende dar aulas.
             </p>
 
             {{ form.dias.errors }}
@@ -126,94 +154,106 @@
 
     </form>
 
-    <section class="configuracao-card configuracao-perigo">
 
-        <h2>Excluir conta</h2>
+    <!-- EXCLUSÃO: SOMENTE PARA QUEM JÁ CONFIGUROU A CONTA -->
+    {% if professor.agenda_configurada and professor.nome_exibicao %}
 
-        <p>
-            A exclusão da conta é permanente e não poderá ser desfeita.
-        </p>
-
-        <button
-            type="button"
-            id="abrir-exclusao"
-            class="btn btn-danger"
-        >
-            Excluir minha conta
-        </button>
-
-    </section>
-
-</div>
-
-<div
-    id="modal-exclusao"
-    style="display: none;"
-    data-tem-erros="{% if form_exclusao.errors %}true{% else %}false{% endif %}"
->
-
-    <div id="modal-conteudo">
-
-        <div class="modal-header">
+        <section class="configuracao-card configuracao-perigo">
 
             <h2>Excluir conta</h2>
 
+            <p>
+                A exclusão da conta é permanente e não poderá ser desfeita.
+            </p>
+
             <button
                 type="button"
-                id="cancelar-exclusao"
-                class="btn-close"
-                aria-label="Fechar"
+                id="abrir-exclusao"
+                class="btn btn-danger"
             >
-                X
+                Excluir minha conta
             </button>
 
-        </div>
+        </section>
 
-        <p>
-            Essa ação é permanente e não poderá ser desfeita.
-        </p>
 
-        <p>
-            Para confirmar, digite exatamente seu nome de exibição.
-        </p>
-
-        <form
-            method="post"
-            action="{% url 'excluir_conta' %}"
+        <!-- MODAL DE CONFIRMAÇÃO -->
+        <div
+            id="modal-exclusao"
+            style="display: none;"
+            data-tem-erros="{% if form_exclusao.errors %}true{% else %}false{% endif %}"
         >
 
-            {% csrf_token %}
+            <div id="modal-conteudo">
 
-            {{ form_exclusao.as_p }}
+                <div class="modal-header">
 
-            <div class="modal-actions">
+                    <h2>Excluir conta</h2>
 
-                <button
-                    type="button"
-                    id="cancelar-exclusao-secundario"
-                    class="btn btn-outline"
+                    <button
+                        type="button"
+                        id="cancelar-exclusao"
+                        class="btn-close"
+                        aria-label="Fechar"
+                    >
+                        X
+                    </button>
+
+                </div>
+
+                <p>
+                    Essa ação é permanente e não poderá ser desfeita.
+                </p>
+
+                <p>
+                    Para confirmar, digite exatamente seu nome de exibição.
+                </p>
+
+                <form
+                    method="post"
+                    action="{% url 'excluir_conta' %}"
                 >
-                    Cancelar
-                </button>
 
-                <button
-                    type="submit"
-                    class="btn btn-danger"
-                >
-                    Excluir minha conta permanentemente
-                </button>
+                    {% csrf_token %}
+
+                    {{ form_exclusao.as_p }}
+
+                    <div class="modal-actions">
+
+                        <button
+                            type="button"
+                            id="cancelar-exclusao-secundario"
+                            class="btn btn-outline"
+                        >
+                            Cancelar
+                        </button>
+
+                        <button
+                            type="submit"
+                            class="btn btn-danger"
+                        >
+                            Excluir minha conta permanentemente
+                        </button>
+
+                    </div>
+
+                </form>
 
             </div>
 
-        </form>
+        </div>
 
-    </div>
+    {% endif %}
 
 </div>
 
-<script src="{% static 'account/js/configuracoes.js' %}" defer></script>
+<script
+    src="{% static 'account/js/configuracoes.js' %}"
+    defer
+></script>
 
 {{ form.initial.dias|default:"[]"|json_script:"dias-iniciais" }}
+
 {{ form.initial.horarios|default:"[]"|json_script:"horarios-iniciais" }}
 
 {% endblock %}

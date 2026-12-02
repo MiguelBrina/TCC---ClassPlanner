@@ -1,3 +1,4 @@
+
 {% extends "base.html" %}
 {% load static %}
 
@@ -10,6 +11,7 @@
 {% block content %}
 <div class="diario-page">
 
+    <!-- Cabeçalho -->
     <header class="diario-header">
         <div class="diario-heading">
             <span class="diario-eyebrow">ACOMPANHAMENTO PEDAGÓGICO</span>
@@ -23,7 +25,9 @@
         </a>
     </header>
 
+    <!-- Identificação da matrícula -->
     <section class="diario-card diario-identificacao" aria-label="Informações da matrícula">
+
         <div class="diario-identificacao-avatar" aria-hidden="true">
             {{ aluno.nome_completo|first|upper }}
         </div>
@@ -31,11 +35,13 @@
         <div class="diario-identificacao-info">
             <span class="diario-section-eyebrow">ALUNO E MATRÍCULA</span>
             <h2>{{ aluno.nome_completo }}</h2>
+
             <div class="diario-meta">
                 <p>
                     <span class="diario-dado-label">Disciplina</span>
                     {{ disciplina.nome }}
                 </p>
+
                 <p>
                     <span class="diario-dado-label">Data de início</span>
                     {{ matricula.data_inicio|date:"d/m/Y" }}
@@ -44,18 +50,51 @@
         </div>
     </section>
 
+    <!-- Formulário de criação ou edição -->
     <section class="diario-section" aria-labelledby="titulo-novo-registro">
+
         <div class="diario-section-heading">
             <div>
-                <span class="diario-section-eyebrow">LANÇAMENTO</span>
-                <h2 id="titulo-novo-registro">Novo registro</h2>
-                <p>Preencha a data da aula, anotações e marque os temas e conteúdos abordados.</p>
+                <span class="diario-section-eyebrow">
+                    {% if registro_em_edicao %}
+                        EDIÇÃO
+                    {% else %}
+                        LANÇAMENTO
+                    {% endif %}
+                </span>
+
+                <h2 id="titulo-novo-registro">
+                    {% if registro_em_edicao %}
+                        Editar registro
+                    {% else %}
+                        Novo registro
+                    {% endif %}
+                </h2>
+
+                <p>
+                    {% if registro_em_edicao %}
+                        Altere as informações do registro selecionado.
+                    {% else %}
+                        Preencha a data da aula, anotações e marque os temas e conteúdos abordados.
+                    {% endif %}
+                </p>
             </div>
         </div>
 
         <div class="diario-card diario-form-card">
+
             <form method="post" class="diario-form">
                 {% csrf_token %}
+
+                <input type="hidden" name="acao" value="salvar">
+
+                {% if registro_em_edicao %}
+                    <input
+                        type="hidden"
+                        name="registro_id"
+                        value="{{ registro_em_edicao.pk }}"
+                    >
+                {% endif %}
 
                 {% if form.non_field_errors %}
                     <div class="diario-form-errors" role="alert">
@@ -64,31 +103,43 @@
                 {% endif %}
 
                 <div class="diario-form-grid">
+
                     <div class="diario-field{% if form.data.errors %} has-error{% endif %}">
                         {{ form.data.label_tag }}
                         {{ form.data }}
+
                         {% if form.data.errors %}
-                            <div class="diario-field-errors" role="alert">{{ form.data.errors }}</div>
+                            <div class="diario-field-errors" role="alert">
+                                {{ form.data.errors }}
+                            </div>
                         {% endif %}
                     </div>
 
                     <div class="diario-field{% if form.observacao.errors %} has-error{% endif %}">
                         {{ form.observacao.label_tag }}
                         {{ form.observacao }}
+
                         {% if form.observacao.errors %}
-                            <div class="diario-field-errors" role="alert">{{ form.observacao.errors }}</div>
+                            <div class="diario-field-errors" role="alert">
+                                {{ form.observacao.errors }}
+                            </div>
                         {% endif %}
                     </div>
+
                 </div>
 
+                <!-- Temas -->
                 <div id="area-temas" class="diario-selector-box">
+
                     <div class="diario-selector-header">
                         <h3>Selecione os temas</h3>
                         <p>Escolha um ou mais temas desta disciplina para liberar os respectivos conteúdos.</p>
                     </div>
 
                     {% if form.temas.errors %}
-                        <div class="diario-field-errors" role="alert">{{ form.temas.errors }}</div>
+                        <div class="diario-field-errors" role="alert">
+                            {{ form.temas.errors }}
+                        </div>
                     {% endif %}
 
                     {% if form.temas.field.queryset.exists %}
@@ -96,37 +147,66 @@
                             {{ form.temas }}
                         </div>
                     {% else %}
-                        <p class="diario-selector-empty">Nenhum tema cadastrado para esta disciplina.</p>
+                        <p class="diario-selector-empty">
+                            Nenhum tema cadastrado para esta disciplina.
+                        </p>
                     {% endif %}
+
                 </div>
 
+                <!-- Conteúdos -->
                 <div id="area-conteudos" class="diario-selector-box" style="display: none;">
+
                     <div class="diario-selector-header">
                         <h3>Selecione os conteúdos</h3>
                         <p>Marque os conteúdos específicos trabalhados nos temas selecionados.</p>
                     </div>
 
                     {% if form.conteudos.errors %}
-                        <div class="diario-field-errors" role="alert">{{ form.conteudos.errors }}</div>
+                        <div class="diario-field-errors" role="alert">
+                            {{ form.conteudos.errors }}
+                        </div>
                     {% endif %}
 
                     <div class="diario-checkbox-list">
                         {{ form.conteudos }}
                     </div>
+
                 </div>
 
+                <!-- Botões -->
                 <div class="diario-form-actions">
+
                     <button type="submit" class="diario-submit-btn">
-                        Salvar registro
+                        {% if registro_em_edicao %}
+                            Salvar alterações
+                        {% else %}
+                            Salvar registro
+                        {% endif %}
+
                         <span aria-hidden="true">→</span>
                     </button>
+
+                    {% if registro_em_edicao %}
+                        <a
+                            class="diario-back-btn"
+                            href="{% url 'diario_aluno' aluno_id=aluno.id matricula_id=matricula.id %}"
+                        >
+                            Cancelar edição
+                        </a>
+                    {% endif %}
+
                 </div>
+
             </form>
         </div>
     </section>
 
+    <!-- Histórico -->
     <section class="diario-section" aria-labelledby="titulo-historico">
+
         <div class="diario-section-heading">
+
             <div>
                 <span class="diario-section-eyebrow">LINHA DO TEMPO</span>
                 <h2 id="titulo-historico">Histórico de registros</h2>
@@ -136,64 +216,129 @@
             <span class="diario-count">
                 {{ registros|length }} registro{{ registros|length|pluralize }}
             </span>
+
         </div>
 
         <div class="diario-historico-list">
+
             {% for registro in registros %}
+
                 <article class="diario-card registro-card">
+
                     <div class="registro-card-header">
+
                         <div>
                             <span class="diario-section-eyebrow">REGISTRO DE AULA</span>
                             <h3>Registro de {{ registro.data|date:"d/m/Y" }}</h3>
                         </div>
+
+                        <!-- Ações do registro -->
+                        <div class="registro-acoes">
+
+                            <a
+                                class="diario-back-btn"
+                                href="{% url 'diario_aluno' aluno_id=aluno.id matricula_id=matricula.id %}?editar={{ registro.pk }}"
+                            >
+                                Editar
+                            </a>
+
+                            <form
+                                method="post"
+                                action="{% url 'diario_aluno' aluno_id=aluno.id matricula_id=matricula.id %}"
+                                onsubmit="return confirm('Tem certeza de que deseja excluir este registro? Esta ação não poderá ser desfeita.');"
+                            >
+                                {% csrf_token %}
+
+                                <input type="hidden" name="acao" value="excluir">
+
+                                <input
+                                    type="hidden"
+                                    name="registro_id"
+                                    value="{{ registro.pk }}"
+                                >
+
+                                <button type="submit" class="diario-submit-btn">
+                                    Excluir
+                                </button>
+                            </form>
+
+                        </div>
                     </div>
 
+                    <!-- Observação -->
                     <div class="registro-observacao">
+
                         {% if registro.observacao %}
                             <p>{{ registro.observacao|linebreaksbr }}</p>
                         {% else %}
-                            <p class="registro-vazio">Sem observações neste registro.</p>
+                            <p class="registro-vazio">
+                                Sem observações neste registro.
+                            </p>
                         {% endif %}
+
                     </div>
 
+                    <!-- Temas e conteúdos -->
                     <div class="registro-detalhes-grid">
+
                         <div class="registro-grupo">
                             <h4>Temas trabalhados</h4>
+
                             {% if registro.temas.all %}
                                 <div class="registro-tags">
+
                                     {% for tema in registro.temas.all %}
-                                        <span class="registro-tag">{{ tema.nome }}</span>
+                                        <span class="registro-tag">
+                                            {{ tema.nome }}
+                                        </span>
                                     {% endfor %}
+
                                 </div>
                             {% else %}
-                                <p class="registro-vazio">Nenhum tema associado.</p>
+                                <p class="registro-vazio">
+                                    Nenhum tema associado.
+                                </p>
                             {% endif %}
                         </div>
 
                         <div class="registro-grupo">
                             <h4>Conteúdos trabalhados</h4>
+
                             {% if registro.conteudos.all %}
                                 <div class="registro-tags">
+
                                     {% for conteudo in registro.conteudos.all %}
-                                        <span class="registro-tag registro-tag-conteudo">{{ conteudo.nome }}</span>
+                                        <span class="registro-tag registro-tag-conteudo">
+                                            {{ conteudo.nome }}
+                                        </span>
                                     {% endfor %}
+
                                 </div>
                             {% else %}
-                                <p class="registro-vazio">Nenhum conteúdo associado.</p>
+                                <p class="registro-vazio">
+                                    Nenhum conteúdo associado.
+                                </p>
                             {% endif %}
                         </div>
+
                     </div>
+
                 </article>
+
             {% empty %}
+
                 <div class="diario-card diario-empty-state">
                     <span class="diario-empty-icon" aria-hidden="true">—</span>
                     <h3>Nenhum registro encontrado</h3>
                     <p>Este diário ainda não possui registros.</p>
                 </div>
+
             {% endfor %}
+
         </div>
     </section>
 
+    <!-- Rodapé -->
     <footer class="diario-footer">
         <a href="{% url 'detalhe_aluno' aluno_id=aluno.id %}">
             <span aria-hidden="true">←</span>
@@ -204,4 +349,5 @@
 </div>
 
 <script src="{% static 'core/js/registro_diario.js' %}" defer></script>
+
 {% endblock %}

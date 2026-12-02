@@ -106,9 +106,23 @@ def painel(request):
         .order_by("nome_completo")
     )
 
-    if request.method == "POST":
+    escolhas = {}
 
-        acao = request.POST.get("acao")
+    if request.method == "POST":
+        acao = (
+            request.POST.get("acao_botao")
+            or request.POST.get("acao")
+        )
+
+        for bloco in disponibilidades:
+            escolhas[bloco.pk] = {
+                "aluno": request.POST.get(
+                    f"aluno_{bloco.pk}", ""
+                ).strip(),
+                "disciplina": request.POST.get(
+                    f"disciplina_{bloco.pk}", ""
+                ).strip(),
+            }
 
         if acao == "cancelar":
             return redirect("painel")
@@ -120,13 +134,8 @@ def painel(request):
 
             for bloco in disponibilidades:
 
-                aluno_id = request.POST.get(
-                    f"aluno_{bloco.pk}", ""
-                ).strip()
-
-                disciplina_id = request.POST.get(
-                    f"disciplina_{bloco.pk}", ""
-                ).strip()
+                aluno_id = escolhas[bloco.pk]["aluno"]
+                disciplina_id = escolhas[bloco.pk]["disciplina"]
 
                 if not aluno_id and not disciplina_id:
                     atribuicoes.append((bloco, None, None))
@@ -167,20 +176,17 @@ def painel(request):
                 )
 
             if erro is None:
-
                 try:
                     with transaction.atomic():
 
                         for bloco, aluno, disciplina in atribuicoes:
 
                             if aluno is None:
-
                                 Aula.objects.filter(
                                     disponibilidade=bloco
                                 ).delete()
 
                             else:
-
                                 Aula.objects.update_or_create(
                                     disponibilidade=bloco,
                                     defaults={
@@ -201,11 +207,13 @@ def painel(request):
                 else:
                     return redirect("painel")
 
-            modo_edicao = True
+        elif acao == "filtrar":
+            erro = None
 
         else:
             erro = "Ação não reconhecida."
-            modo_edicao = True
+
+        modo_edicao = True
 
     else:
         modo_edicao = request.GET.get("editar") == "1"
@@ -241,10 +249,29 @@ def painel(request):
                     None,
                 )
 
+            aluno_selecionado = ""
+            disciplina_selecionada = ""
+
+            if bloco and modo_edicao and bloco.pk in escolhas:
+                aluno_selecionado = escolhas[bloco.pk]["aluno"]
+                disciplina_selecionada = escolhas[bloco.pk]["disciplina"]
+
+            elif aula:
+                aluno_selecionado = str(aula.aluno_id)
+                disciplina_selecionada = str(aula.disciplina_id)
+
+            matriculas_da_celula = [
+                item for item in matriculas
+                if str(item.aluno_id) == aluno_selecionado
+            ]
+
             celulas.append({
                 "disponibilidade": bloco,
                 "aula": aula,
                 "matricula": matricula_atual,
+                "aluno_selecionado": aluno_selecionado,
+                "disciplina_selecionada": disciplina_selecionada,
+                "matriculas_da_celula": matriculas_da_celula,
             })
 
         grade.append({
@@ -922,12 +949,63 @@ def diario_aluno(request, aluno_id, matricula_id):
         matricula=matricula,
     )
 
+    # Consulta somente registros pertencentes ao diário
+    # da matrícula e do professor autenticado.
+    registros_autorizados = Registro.objects.filter(
+        diario=diario,
+        diario__matricula=matricula,
+        diario__matricula__aluno__professor=professor,
+        diario__matricula__disciplina__professor=professor,
+    )
+
+    # Identifica se o usuário está editando um registro.
+    if request.method == "POST":
+        registro_id = request.POST.get("registro_id")
+    else:
+        registro_id = request.GET.get("editar")
+
+    registro_edicao = None
+
+    if registro_id:
+        registro_edicao = get_object_or_404(
+            registros_autorizados,
+            pk=registro_id,
+        )
+
+    # --------------------------------------------------------
+    # EXCLUSÃO DE REGISTRO
+    # --------------------------------------------------------
+
+    if request.method == "POST":
+
+        acao = request.POST.get("acao")
+
+        if acao == "excluir":
+
+            registro_excluir = get_object_or_404(
+                registros_autorizados,
+                pk=request.POST.get("registro_id"),
+            )
+
+            registro_excluir.delete()
+
+            return redirect(
+                "diario_aluno",
+                aluno_id=aluno.pk,
+                matricula_id=matricula.pk,
+            )
+
+    # --------------------------------------------------------
+    # CRIAÇÃO OU EDIÇÃO DE REGISTRO
+    # --------------------------------------------------------
+
     if request.method == "POST":
 
         form = RegistroMatriculaForm(
             request.POST,
             professor=professor,
             disciplina=matricula.disciplina,
+            instance=registro_edicao,
         )
 
         if form.is_valid():
@@ -949,12 +1027,13 @@ def diario_aluno(request, aluno_id, matricula_id):
         form = RegistroMatriculaForm(
             professor=professor,
             disciplina=matricula.disciplina,
+            instance=registro_edicao,
         )
 
     registros = (
-        diario.registros
+        registros_autorizados
         .prefetch_related("temas", "conteudos")
-        .all()
+        .order_by("-data")
     )
 
     return render(
@@ -967,6 +1046,7 @@ def diario_aluno(request, aluno_id, matricula_id):
             "diario": diario,
             "registros": registros,
             "form": form,
+            "registro_em_edicao": registro_edicao,
         },
     )
 
@@ -1147,15 +1227,16 @@ def financeiro_matricula(request, aluno_id, matricula_id):
                     "Informe um valor válido e uma quantidade de 1 a 60 parcelas."
                 )
 
-            # O valor padrão passa a ser o valor de cada parcela mensal.
             matricula.valor_mensal = valor
             matricula.save(update_fields=["valor_mensal"])
 
-            # Gera uma cobrança por mês, a partir do mês selecionado.
-            # Registros que já existem não são sobrescritos nem duplicados.
             with transaction.atomic():
                 for deslocamento in range(quantidade):
-                    indice_mes = competencia.year * 12 + (competencia.month - 1) + deslocamento
+                    indice_mes = (
+                        competencia.year * 12
+                        + (competencia.month - 1)
+                        + deslocamento
+                    )
                     ano = indice_mes // 12
                     mes = (indice_mes % 12) + 1
                     data_competencia = date(ano, mes, 1)
@@ -1250,7 +1331,6 @@ def recibo_mensalidade_pdf(request, mensalidade_id):
         f"matriculas/{matricula.pk}/financeiro/"
     )
 
-    # Recibo só pode ser emitido depois da confirmação do pagamento.
     if not mensalidade.pago_em:
         return redirect(
             f"{url_financeiro}?mes={mensalidade.competencia:%Y-%m}"
@@ -1294,7 +1374,6 @@ def recibo_mensalidade_pdf(request, mensalidade_id):
         author=nome_professor_original,
     )
 
-    # Identidade visual neutra e profissional.
     cor_texto = colors.HexColor("#252525")
     cor_secundaria = colors.HexColor("#666666")
     cor_linha = colors.HexColor("#E5E5E5")
@@ -1365,7 +1444,6 @@ def recibo_mensalidade_pdf(request, mensalidade_id):
     nome_aluno = escape(matricula.aluno.nome_completo)
     nome_disciplina = escape(matricula.disciplina.nome)
 
-    # CPF é opcional. Só aparece no recibo se estiver preenchido.
     cpf_professor = (professor.cpf or "").strip()
 
     valor_formatado = (

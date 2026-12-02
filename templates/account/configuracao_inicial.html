@@ -13,7 +13,8 @@
         <h1>Configure sua agenda</h1>
 
         <p>
-            Antes de começar, escolha como sua agenda vai funcionar.
+            Antes de começar, escolha como sua agenda vai funcionar
+            e confirme seu nome de exibição.
         </p>
     </header>
 
@@ -32,7 +33,15 @@
             <h2>Nome de exibição</h2>
 
             <p class="configuracao-descricao">
-                Esse é o nome que será usado no ClassPlanner.
+                Preenchemos este campo com o nome informado no cadastro
+                ou associado à sua conta Google.
+
+                Você pode alterar esse nome para escolher como deseja
+                ser identificado no ClassPlanner.
+            </p>
+
+            <p class="configuracao-descricao">
+                Este campo é obrigatório para continuar.
             </p>
 
             {{ form.nome_exibicao.errors }}
@@ -127,6 +136,9 @@
 
 </div>
 
-<script src="{% static 'account/js/configuracao_inicial.js' %}" defer ></script>
+<script
+    src="{% static 'account/js/configuracao_inicial.js' %}"
+    defer
+></script>
 
 {% endblock %}

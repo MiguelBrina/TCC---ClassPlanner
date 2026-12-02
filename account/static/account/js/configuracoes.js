@@ -1,35 +1,83 @@
 const modalExclusao = document.getElementById("modal-exclusao");
+
 const abrirExclusao = document.getElementById("abrir-exclusao");
+
 const cancelarExclusao = document.getElementById("cancelar-exclusao");
 
+const cancelarExclusaoSecundario = document.getElementById(
+    "cancelar-exclusao-secundario"
+);
+
 const diasSelecionados = [];
+
 const horarios = [];
 
-const diasIniciais = JSON.parse(
-    document.getElementById("dias-iniciais").textContent
-);
+const elementoDiasIniciais = document.getElementById("dias-iniciais");
 
-const horariosIniciais = JSON.parse(
-    document.getElementById("horarios-iniciais").textContent
-);
+const elementoHorariosIniciais = document.getElementById("horarios-iniciais");
+
+const diasIniciais = elementoDiasIniciais
+    ? JSON.parse(elementoDiasIniciais.textContent)
+    : [];
+
+const horariosIniciais = elementoHorariosIniciais
+    ? JSON.parse(elementoHorariosIniciais.textContent)
+    : [];
 
 
 /* MODAL DE EXCLUSÃO */
 
-if (modalExclusao.dataset.temErros === "true") {
-    modalExclusao.style.display = "block";
+function fecharModalExclusao() {
+
+    if (modalExclusao) {
+        modalExclusao.style.display = "none";
+    }
+
 }
 
-abrirExclusao.addEventListener("click", () => {
-    modalExclusao.style.display = "block";
-});
+function abrirModalExclusao() {
 
-cancelarExclusao.addEventListener("click", () => {
-    modalExclusao.style.display = "none";
-});
+    if (modalExclusao) {
+        modalExclusao.style.display = "block";
+    }
+
+}
+
+if (modalExclusao) {
+
+    // Reabre o modal caso tenha ocorrido um erro na confirmação.
+    if (modalExclusao.dataset.temErros === "true") {
+        abrirModalExclusao();
+    }
+
+}
+
+if (abrirExclusao) {
+
+    abrirExclusao.addEventListener("click", () => {
+        abrirModalExclusao();
+    });
+
+}
+
+if (cancelarExclusao) {
+
+    cancelarExclusao.addEventListener("click", () => {
+        fecharModalExclusao();
+    });
+
+}
+
+if (cancelarExclusaoSecundario) {
+
+    cancelarExclusaoSecundario.addEventListener("click", () => {
+        fecharModalExclusao();
+    });
+
+}
 
 
-/* DIAS */
+/* DIAS DA SEMANA */
 
 document.querySelectorAll(".dia").forEach(botao => {
 
@@ -42,24 +90,33 @@ document.querySelectorAll(".dia").forEach(botao => {
         if (index === -1) {
 
             diasSelecionados.push(dia);
+
             botao.classList.add("selecionado");
 
         } else {
 
             diasSelecionados.splice(index, 1);
+
             botao.classList.remove("selecionado");
 
         }
 
         atualizarCampoDias();
+
     });
+
 });
 
 
 function atualizarCampoDias() {
 
-    document.getElementById("id_dias").value =
-        JSON.stringify(diasSelecionados);
+    const campoDias = document.getElementById("id_dias");
+
+    if (campoDias) {
+
+        campoDias.value = JSON.stringify(diasSelecionados);
+
+    }
 
 }
 
@@ -68,8 +125,11 @@ function atualizarCampoDias() {
 
 function renderizarHorarios() {
 
-    const container =
-        document.getElementById("horarios-container");
+    const container = document.getElementById("horarios-container");
+
+    if (!container) {
+        return;
+    }
 
     container.innerHTML = "";
 
@@ -88,14 +148,6 @@ function renderizarHorarios() {
 
             <button
                 type="button"
-                data-editar="${index}"
-                title="Editar horário"
-            >
-                ✏️
-            </button>
-
-            <button
-                type="button"
                 data-remover="${index}"
                 title="Remover horário"
             >
@@ -108,36 +160,49 @@ function renderizarHorarios() {
     });
 
     atualizarCampoHorarios();
+
 }
 
 
 function atualizarCampoHorarios() {
 
-    document.getElementById("id_horarios").value =
-        JSON.stringify(horarios);
+    const campoHorarios = document.getElementById("id_horarios");
+
+    if (campoHorarios) {
+
+        campoHorarios.value = JSON.stringify(horarios);
+
+    }
 
 }
 
 
 /* ADICIONAR HORÁRIO */
 
-document
-    .getElementById("adicionar-horario")
-    .addEventListener("click", () => {
+const botaoAdicionarHorario = document.getElementById("adicionar-horario");
+
+if (botaoAdicionarHorario) {
+
+    botaoAdicionarHorario.addEventListener("click", () => {
 
         horarios.push({
             horario: ""
         });
 
         renderizarHorarios();
+
     });
+
+}
 
 
 /* ALTERAR HORÁRIO */
 
-document
-    .getElementById("horarios-container")
-    .addEventListener("input", event => {
+const containerHorarios = document.getElementById("horarios-container");
+
+if (containerHorarios) {
+
+    containerHorarios.addEventListener("input", event => {
 
         const input = event.target;
 
@@ -150,14 +215,13 @@ document
         horarios[index].horario = input.value;
 
         atualizarCampoHorarios();
+
     });
 
 
-/* REMOVER HORÁRIO */
+    /* REMOVER HORÁRIO */
 
-document
-    .getElementById("horarios-container")
-    .addEventListener("click", event => {
+    containerHorarios.addEventListener("click", event => {
 
         const remover = event.target.dataset.remover;
 
@@ -168,26 +232,32 @@ document
         horarios.splice(Number(remover), 1);
 
         renderizarHorarios();
+
     });
 
+}
 
-/* CARREGAR DADOS EXISTENTES */
+
+/* CARREGAR DIAS EXISTENTES */
 
 diasIniciais.forEach(dia => {
 
     diasSelecionados.push(dia);
 
-    const botao =
-        document.querySelector(
-            `.dia[data-dia="${dia}"]`
-        );
+    const botao = document.querySelector(
+        `.dia[data-dia="${dia}"]`
+    );
 
     if (botao) {
+
         botao.classList.add("selecionado");
+
     }
 
 });
 
+
+/* CARREGAR HORÁRIOS EXISTENTES */
 
 horariosIniciais.forEach(horario => {
 
@@ -201,16 +271,24 @@ horariosIniciais.forEach(horario => {
 /* INICIALIZAÇÃO */
 
 atualizarCampoDias();
+
 renderizarHorarios();
 
 
 /* ENVIO DO FORMULÁRIO */
 
-document
-    .getElementById("configuracao-form")
-    .addEventListener("submit", () => {
+const formularioConfiguracao = document.getElementById(
+    "configuracao-form"
+);
+
+if (formularioConfiguracao) {
+
+    formularioConfiguracao.addEventListener("submit", () => {
 
         atualizarCampoDias();
+
         atualizarCampoHorarios();
 
     });
+
+}

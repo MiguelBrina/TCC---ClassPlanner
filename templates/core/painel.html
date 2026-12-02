@@ -5,7 +5,6 @@
 {% block content %}
 
 <link rel="stylesheet" href="{% static 'core/styles/agenda.css' %}">
-<script src="{% static 'core/js/agenda.js' %}" defer></script>
 
 <div class="agenda-container">
 
@@ -32,7 +31,7 @@
                     <button
                         type="submit"
                         form="form-agenda"
-                        name="acao"
+                        name="acao_botao"
                         value="salvar"
                         class="agenda-botao agenda-botao-salvar">
                         Salvar alterações
@@ -41,7 +40,7 @@
                     <button
                         type="submit"
                         form="form-agenda"
-                        name="acao"
+                        name="acao_botao"
                         value="cancelar"
                         formnovalidate
                         class="agenda-botao agenda-botao-cancelar">
@@ -72,10 +71,16 @@
 
     {% if dias %}
 
-        <!-- Formulário aparece somente no modo de edição -->
+        <!-- Formulário de edição -->
         {% if modo_edicao %}
             <form method="post" id="form-agenda">
                 {% csrf_token %}
+
+                <!-- Ação padrão para atualização dos filtros -->
+                <input
+                    type="hidden"
+                    name="acao"
+                    value="filtrar">
         {% endif %}
 
         <!-- Grade semanal -->
@@ -123,7 +128,8 @@
                                         <select
                                             id="aluno-{{ celula.disponibilidade.pk }}"
                                             name="aluno_{{ celula.disponibilidade.pk }}"
-                                            class="agenda-select agenda-aluno">
+                                            class="agenda-select agenda-aluno"
+                                            onchange="this.form.submit()">
 
                                             <option value="">
                                                 Horário livre
@@ -132,7 +138,7 @@
                                             {% for aluno in alunos %}
                                                 <option
                                                     value="{{ aluno.pk }}"
-                                                    {% if celula.aula and celula.aula.aluno_id == aluno.pk %}
+                                                    {% if celula.aluno_selecionado == aluno.pk|stringformat:"s" %}
                                                         selected
                                                     {% endif %}>
                                                     {{ aluno.nome_completo }}
@@ -156,11 +162,10 @@
                                                 Selecione a disciplina
                                             </option>
 
-                                            {% for matricula in matriculas %}
+                                            {% for matricula in celula.matriculas_da_celula %}
                                                 <option
                                                     value="{{ matricula.disciplina_id }}"
-                                                    data-aluno="{{ matricula.aluno_id }}"
-                                                    {% if celula.aula and celula.aula.aluno_id == matricula.aluno_id and celula.aula.disciplina_id == matricula.disciplina_id %}
+                                                    {% if celula.disciplina_selecionada == matricula.disciplina_id|stringformat:"s" %}
                                                         selected
                                                     {% endif %}>
                                                     {{ matricula.disciplina.nome }}

@@ -538,6 +538,17 @@
     opacity: 1;
 }
 
+.registro-acoes {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.registro-acoes form {
+    margin: 0;
+}
+
 /* Responsividade */
 @media (max-width: 780px) {
     .diario-header {

@@ -2,8 +2,8 @@
 /*
  * Controla os campos de aluno e disciplina da agenda.
  *
- * Cada disciplina possui um atributo data-aluno,
- * que identifica o aluno matriculado naquela disciplina.
+ * Cada horário possui um campo de aluno e um campo de disciplina.
+ * As disciplinas são filtradas conforme as matrículas do aluno.
  */
 
 // Recupera todos os campos de seleção de aluno.
@@ -12,69 +12,84 @@ const camposAluno = document.querySelectorAll(".campo-aluno");
 // Percorre cada campo de aluno.
 camposAluno.forEach((campoAluno) => {
 
-    // Localiza o campo de disciplina do mesmo bloco.
+    // Identifica o bloco de horário.
     const bloco = campoAluno.dataset.bloco;
 
+    // Localiza o campo de disciplina correspondente.
     const campoDisciplina = document.querySelector(
         `.campo-disciplina[data-bloco="${bloco}"]`
     );
 
-    // Ignora caso não exista o campo correspondente.
+    // Ignora o bloco caso não exista campo de disciplina.
     if (!campoDisciplina) {
         return;
     }
 
-    // Atualiza as disciplinas disponíveis para o aluno selecionado.
-    function atualizarDisciplinas() {
+    // Guarda a opção inicial de seleção vazia.
+    const opcaoVazia = campoDisciplina.options[0].cloneNode(true);
 
-        // Recupera o ID do aluno escolhido.
+    // Guarda todas as disciplinas originais.
+    const disciplinasOriginais = Array.from(
+        campoDisciplina.options
+    )
+        .slice(1)
+        .map((opcao) => opcao.cloneNode(true));
+
+    /*
+     * Atualiza as disciplinas disponíveis.
+     *
+     * limparSelecao:
+     * - false: preserva a disciplina ao carregar a página.
+     * - true: limpa a disciplina quando o aluno é alterado.
+     */
+    function atualizarDisciplinas(limparSelecao = false) {
+
+        // Recupera o aluno selecionado.
         const alunoSelecionado = campoAluno.value;
 
-        // Percorre todas as opções de disciplina.
-        Array.from(campoDisciplina.options).forEach((opcao) => {
+        // Guarda a disciplina atualmente selecionada.
+        const disciplinaAtual = limparSelecao
+            ? ""
+            : campoDisciplina.value;
 
-            // A primeira opção é sempre o campo vazio.
-            if (!opcao.value) {
-                opcao.hidden = false;
-                opcao.disabled = false;
-                return;
-            }
+        // Recupera somente as disciplinas do aluno.
+        const disciplinasDoAluno = disciplinasOriginais.filter(
+            (opcao) => opcao.dataset.aluno === alunoSelecionado
+        );
 
-            // Verifica a qual aluno aquela disciplina pertence.
-            const alunoDaOpcao = opcao.dataset.aluno;
+        // Limpa as opções anteriores.
+        campoDisciplina.replaceChildren(
+            opcaoVazia.cloneNode(true)
+        );
 
-            // Só deixa disponível uma disciplina matriculada
-            // para o aluno selecionado.
-            const pertenceAoAluno = (
-                alunoSelecionado &&
-                alunoDaOpcao === alunoSelecionado
-            );
-
-            opcao.hidden = !pertenceAoAluno;
-            opcao.disabled = !pertenceAoAluno;
-
+        // Adiciona somente as disciplinas do aluno selecionado.
+        disciplinasDoAluno.forEach((opcao) => {
+            campoDisciplina.appendChild(opcao.cloneNode(true));
         });
 
-        // Se não houver aluno selecionado, desativa a disciplina.
-        campoDisciplina.disabled = !alunoSelecionado;
+        // Verifica se a disciplina anterior continua disponível.
+        const disciplinaValida = disciplinasDoAluno.some(
+            (opcao) => opcao.value === disciplinaAtual
+        );
 
-        // Se a disciplina selecionada não pertencer ao novo aluno,
-        // limpa a seleção para evitar uma combinação inválida.
-        const opcaoSelecionada = campoDisciplina.selectedOptions[0];
+        // Preserva a disciplina somente se ela continuar válida.
+        campoDisciplina.value = disciplinaValida
+            ? disciplinaAtual
+            : "";
 
-        if (
-            opcaoSelecionada &&
-            opcaoSelecionada.value &&
-            opcaoSelecionada.dataset.aluno !== alunoSelecionado
-        ) {
-            campoDisciplina.value = "";
-        }
+        // Desativa o campo se não houver aluno ou disciplina.
+        campoDisciplina.disabled = (
+            !alunoSelecionado ||
+            disciplinasDoAluno.length === 0
+        );
     }
 
-    // Atualiza quando o professor troca o aluno.
-    campoAluno.addEventListener("change", atualizarDisciplinas);
+    // Atualiza a lista quando o aluno é alterado.
+    campoAluno.addEventListener("change", () => {
+        atualizarDisciplinas(true);
+    });
 
-    // Atualiza também quando a página é carregada.
+    // Inicializa os campos ao carregar a página.
     atualizarDisciplinas();
 
 });

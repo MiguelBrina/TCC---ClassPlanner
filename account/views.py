@@ -1,17 +1,19 @@
-
-# Importa a função que encerra a sessão do usuário.
+# Encerra a sessão do usuário.
 from django.contrib.auth import logout
 
-# Impede que pessoas não autenticadas acessem essas páginas.
+# Restringe as páginas aos usuários autenticados.
 from django.contrib.auth.decorators import login_required
 
-# Permite executar várias alterações no banco como uma única operação.
+# Permite executar alterações como uma única operação.
 from django.db import transaction
 
-# Funções usadas para redirecionar e renderizar páginas.
+# Funções para redirecionar e renderizar páginas.
 from django.shortcuts import redirect, render
 
-# Formulários utilizados nesta parte do sistema.
+# Restringe a exclusão ao método POST.
+from django.views.decorators.http import require_POST
+
+# Formulários utilizados nesta área.
 from .forms import (
     ConfiguracaoAgendaForm,
     ExclusaoContaForm,
@@ -47,10 +49,56 @@ def obter_agenda_principal(professor):
     return agenda
 
 
+# Busca um nome para preencher automaticamente o primeiro formulário.
+def obter_nome_inicial(usuario):
+
+    # Primeiro tenta recuperar o nome completo do cadastro.
+    nome = usuario.get_full_name().strip()
+
+    if nome:
+        return nome
+
+    # Depois tenta usar o primeiro e o último nome.
+    primeiro_nome = getattr(usuario, "first_name", "") or ""
+    sobrenome = getattr(usuario, "last_name", "") or ""
+
+    nome = f"{primeiro_nome} {sobrenome}".strip()
+
+    if nome:
+        return nome
+
+    # Se for uma conta Google, tenta recuperar o nome dos dados sociais.
+    try:
+        from allauth.socialaccount.models import SocialAccount
+
+        conta_google = SocialAccount.objects.filter(
+            user=usuario,
+            provider="google",
+        ).first()
+
+        if conta_google:
+            dados = conta_google.extra_data or {}
+
+            nome_google = (
+                dados.get("name")
+                or dados.get("given_name")
+                or ""
+            )
+
+            if nome_google.strip():
+                return nome_google.strip()
+
+    except ImportError:
+        pass
+
+    # Se não houver nome disponível, o campo ficará vazio
+    # e o professor precisará preenchê-lo.
+    return ""
+
+
 # Atualiza os horários da agenda sem recriar os que continuam iguais.
 def salvar_disponibilidades(professor, agenda, dias, horarios):
 
-    # Monta todas as combinações de dia e horário selecionadas.
     horarios_desejados = set()
 
     for nome_dia in dias:
@@ -61,13 +109,11 @@ def salvar_disponibilidades(professor, agenda, dias, horarios):
                 (numero_dia, horario["horario"])
             )
 
-    # Busca os horários que já existem na agenda principal.
     disponibilidades_atuais = DisponibilidadeProfessor.objects.filter(
         professor=professor,
         agenda=agenda,
     )
 
-    # Organiza os horários existentes para facilitar a comparação.
     horarios_atuais = {}
 
     for disponibilidade in disponibilidades_atuais:
@@ -96,38 +142,36 @@ def salvar_disponibilidades(professor, agenda, dias, horarios):
             )
 
 
-# Configuração inicial realizada pelo professor no primeiro acesso.
+# Configuração inicial realizada no primeiro acesso.
 @login_required
 def configuracao_inicial(request):
 
-    # Garante que o usuário tenha um cadastro de professor.
     professor, _ = Professor.objects.get_or_create(
         usuario=request.user
     )
 
-    # Se já configurou a agenda, não precisa repetir essa etapa.
-    if professor.agenda_configurada:
+    # Só libera o painel se a configuração estiver completa.
+    if (
+        professor.agenda_configurada
+        and professor.nome_exibicao.strip()
+    ):
         return redirect("painel")
 
-    # Recupera ou cria a agenda principal.
     agenda = obter_agenda_principal(professor)
 
-    # Verifica se o formulário foi enviado.
     if request.method == "POST":
+
         form = ConfiguracaoAgendaForm(request.POST)
 
-        # Continua somente se os dados forem válidos.
         if form.is_valid():
 
-            # Garante que as alterações sejam salvas juntas.
             with transaction.atomic():
 
-                # Atualiza o nome de exibição do professor.
+                # Salva o nome obrigatório.
                 professor.nome_exibicao = (
                     form.cleaned_data["nome_exibicao"]
                 )
 
-                # Salva os dias e horários escolhidos.
                 salvar_disponibilidades(
                     professor,
                     agenda,
@@ -135,24 +179,27 @@ def configuracao_inicial(request):
                     form.cleaned_data["horarios"],
                 )
 
-                # Marca que a configuração inicial foi concluída.
                 professor.agenda_configurada = True
                 professor.save()
 
-            # Depois da configuração, segue para o painel.
             return redirect("painel")
 
     else:
-        # Formulário vazio para o primeiro acesso.
+
+        # Sugere o nome do cadastro ou da conta Google.
+        nome_sugerido = (
+            professor.nome_exibicao.strip()
+            or obter_nome_inicial(request.user)
+        )
+
         form = ConfiguracaoAgendaForm(
             initial={
-                "nome_exibicao": professor.nome_exibicao,
+                "nome_exibicao": nome_sugerido,
                 "dias": [],
                 "horarios": [],
             }
         )
 
-    # Exibe a página de configuração inicial.
     return render(
         request,
         "account/configuracao_inicial.html",
@@ -166,16 +213,17 @@ def configuracao_inicial(request):
 @login_required
 def pos_login(request):
 
-    # Recupera ou cria o cadastro do professor.
     professor, _ = Professor.objects.get_or_create(
         usuario=request.user
     )
 
-    # Quem ainda não configurou a agenda vai para a configuração inicial.
-    if not professor.agenda_configurada:
+    # Nome vazio também impede a entrada no painel.
+    if (
+        not professor.agenda_configurada
+        or not professor.nome_exibicao.strip()
+    ):
         return redirect("configuracao_inicial")
 
-    # Quem já configurou segue para o painel.
     return redirect("painel")
 
 
@@ -183,20 +231,19 @@ def pos_login(request):
 @login_required
 def configuracoes(request):
 
-    # Recupera ou cria o cadastro do professor.
     professor, _ = Professor.objects.get_or_create(
         usuario=request.user
     )
 
-    # Recupera a agenda principal do professor.
+    # Impede acesso às configurações completas antes do primeiro cadastro.
+    if (
+        not professor.agenda_configurada
+        or not professor.nome_exibicao.strip()
+    ):
+        return redirect("configuracao_inicial")
+
     agenda = obter_agenda_principal(professor)
 
-    # Prepara o formulário de exclusão da conta.
-    form_exclusao = ExclusaoContaForm(
-        professor=professor
-    )
-
-    # Busca somente os horários da agenda principal.
     disponibilidades = (
         DisponibilidadeProfessor.objects.filter(
             professor=professor,
@@ -204,7 +251,6 @@ def configuracoes(request):
         ).order_by("dia_semana", "horario")
     )
 
-    # Recupera os dias que já estão configurados.
     dias = sorted(
         set(
             disponibilidade.dia_semana
@@ -212,7 +258,6 @@ def configuracoes(request):
         )
     )
 
-    # Recupera os horários que já estão configurados.
     horarios = sorted(
         set(
             disponibilidade.horario
@@ -220,23 +265,22 @@ def configuracoes(request):
         )
     )
 
-    # Verifica se o professor enviou alterações.
     if request.method == "POST":
+
         form = ConfiguracaoAgendaForm(request.POST)
 
-        # Salva somente se o formulário estiver válido.
         if form.is_valid():
 
-            # Mantém as alterações protegidas por uma transação.
             with transaction.atomic():
 
-                # Atualiza o nome de exibição.
                 professor.nome_exibicao = (
                     form.cleaned_data["nome_exibicao"]
                 )
-                professor.save()
 
-                # Atualiza os horários sem recriar os que continuam iguais.
+                professor.save(
+                    update_fields=["nome_exibicao"]
+                )
+
                 salvar_disponibilidades(
                     professor,
                     agenda,
@@ -244,11 +288,10 @@ def configuracoes(request):
                     form.cleaned_data["horarios"],
                 )
 
-            # Retorna às configurações após salvar.
             return redirect("configuracoes")
 
     else:
-        # Converte os números dos dias de volta para os nomes do formulário.
+
         nomes_dias = {
             0: "segunda",
             1: "terca",
@@ -259,13 +302,11 @@ def configuracoes(request):
             6: "domingo",
         }
 
-        # Prepara os dias já selecionados.
         dias_iniciais = [
             nomes_dias[dia]
             for dia in dias
         ]
 
-        # Prepara os horários no formato esperado pelo formulário.
         horarios_iniciais = [
             {
                 "horario": horario.strftime("%H:%M")
@@ -273,7 +314,6 @@ def configuracoes(request):
             for horario in horarios
         ]
 
-        # Preenche o formulário com as configurações atuais.
         form = ConfiguracaoAgendaForm(
             initial={
                 "nome_exibicao": professor.nome_exibicao,
@@ -282,7 +322,10 @@ def configuracoes(request):
             }
         )
 
-    # Exibe a página de configurações.
+    form_exclusao = ExclusaoContaForm(
+        professor=professor
+    )
+
     return render(
         request,
         "account/configuracoes.html",
@@ -290,58 +333,90 @@ def configuracoes(request):
             "form": form,
             "professor": professor,
             "form_exclusao": form_exclusao,
+
+            # E-mail da conta autenticada.
+            "email_usuario": request.user.email,
         },
     )
 
 
 # Permite que o professor exclua sua própria conta.
 @login_required
+@require_POST
 def excluir_conta(request):
 
-    # Recupera o cadastro do professor autenticado.
-    professor = request.user.professor
+    professor, _ = Professor.objects.get_or_create(
+        usuario=request.user
+    )
 
-    # Verifica se o formulário foi enviado.
-    if request.method == "POST":
+    # Proteção no servidor: não permite excluir antes da configuração.
+    if (
+        not professor.agenda_configurada
+        or not professor.nome_exibicao.strip()
+    ):
+        return redirect("configuracao_inicial")
 
-        # Valida os dados de confirmação.
-        form = ExclusaoContaForm(
-            request.POST,
+    form = ExclusaoContaForm(
+        request.POST,
+        professor=professor,
+    )
+
+    if form.is_valid():
+
+        usuario = request.user
+
+        logout(request)
+
+        usuario.delete()
+
+        return redirect("index")
+
+    agenda = obter_agenda_principal(professor)
+
+    disponibilidades = (
+        DisponibilidadeProfessor.objects.filter(
             professor=professor,
-        )
+            agenda=agenda,
+        ).order_by("dia_semana", "horario")
+    )
 
-        # Exclui a conta somente se a confirmação estiver correta.
-        if form.is_valid():
+    nomes_dias = {
+        0: "segunda",
+        1: "terca",
+        2: "quarta",
+        3: "quinta",
+        4: "sexta",
+        5: "sabado",
+        6: "domingo",
+    }
 
-            # Guarda o usuário antes de encerrar a sessão.
-            usuario = request.user
+    dias_iniciais = [
+        nomes_dias[item.dia_semana]
+        for item in disponibilidades
+    ]
 
-            # Encerra a sessão atual.
-            logout(request)
+    horarios_iniciais = [
+        {
+            "horario": item.horario.strftime("%H:%M")
+        }
+        for item in disponibilidades
+    ]
 
-            # Exclui o usuário e os dados relacionados conforme os modelos.
-            usuario.delete()
+    form_configuracao = ConfiguracaoAgendaForm(
+        initial={
+            "nome_exibicao": professor.nome_exibicao,
+            "dias": dias_iniciais,
+            "horarios": horarios_iniciais,
+        }
+    )
 
-            # Redireciona para a página inicial.
-            return redirect("index")
-
-    else:
-        # Exibe o formulário vazio de confirmação.
-        form = ExclusaoContaForm(
-            professor=professor,
-        )
-
-    # Se a confirmação não for válida, retorna às configurações.
     return render(
         request,
         "account/configuracoes.html",
         {
-            "form": ConfiguracaoAgendaForm(
-                initial={
-                    "nome_exibicao": professor.nome_exibicao,
-                }
-            ),
-            "form_exclusao": form,
+            "form": form_configuracao,
             "professor": professor,
+            "form_exclusao": form,
+            "email_usuario": request.user.email,
         },
     )
