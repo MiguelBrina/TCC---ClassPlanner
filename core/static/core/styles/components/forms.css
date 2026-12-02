@@ -1,0 +1,39 @@
+.form-control {
+    width: 100%;
+    min-height: 42px;
+    padding: 9px 11px;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    background-color: var(--bg-card);
+    color: var(--text-body);
+    transition: var(--transition);
+}
+
+.form-control:focus {
+    outline: none;
+    border-color: var(--primary-main);
+    box-shadow: var(--focus-ring);
+}
+
+.container form {
+    max-width: 620px;
+}
+
+.container form label {
+    display: block;
+    margin-bottom: 6px;
+    color: var(--text-body);
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.container form input[type="text"],
+.container form input[type="color"],
+.container form input[type="time"] {
+    margin-bottom: 8px;
+}
+
+.container form > p {
+    margin-bottom: 14px;
+}
+

@@ -1,0 +1,152 @@
+.configuracoes-container > header {
+    margin-bottom: 32px;
+}
+
+.configuracoes-form {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.configuracoes-form .configuracao-card {
+    max-width: none;
+}
+
+.configuracao-card {
+    padding: 24px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+}
+
+.configuracao-card h2 {
+    margin-top: 0;
+    margin-bottom: 8px;
+}
+
+.configuracao-descricao {
+    margin-bottom: 18px;
+    color: var(--muted);
+    font-size: 0.95rem;
+}
+
+.configuracoes-form input[type="text"],
+.configuracoes-form input[type="email"] {
+    width: 100%;
+    max-width: 460px;
+    min-height: 42px;
+    padding: 9px 11px;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    background: var(--bg-card);
+    color: var(--text-body);
+}
+
+.configuracoes-form input:focus {
+    outline: none;
+    border-color: var(--primary-main);
+    box-shadow: var(--focus-ring);
+}
+
+/* Ações */
+
+.configuracoes-acoes {
+    display: flex;
+    justify-content: flex-end;
+    margin: 4px 0 32px;
+}
+
+/* Zona de exclusão */
+
+.configuracao-perigo {
+    border-color: var(--danger-border);
+}
+
+.configuracao-perigo h2 {
+    color: var(--danger-main);
+}
+
+/* Dias da semana */
+
+#dias-container {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+#dias-container .dia {
+    min-width: 95px;
+    padding: 10px 16px;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    background: var(--bg-card);
+    color: var(--text-body);
+    font-weight: 600;
+    cursor: pointer;
+    transition: var(--transition);
+}
+
+#dias-container .dia:hover {
+    border-color: var(--primary-main);
+    color: var(--primary-main);
+}
+
+/* Estado selecionado: usado pelo JavaScript */
+
+#dias-container .dia.ativo,
+#dias-container .dia.selecionado {
+    border-color: var(--primary-main);
+    background: var(--primary-main);
+    color: var(--text-light);
+}
+
+/* Horários */
+
+.horarios-container {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+.horarios-container input,
+.horarios-container select {
+    min-height: 42px;
+    padding: 9px 11px;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    background: var(--bg-card);
+    color: var(--text-body);
+}
+
+.horarios-container input:focus,
+.horarios-container select:focus {
+    outline: none;
+    border-color: var(--primary-main);
+    box-shadow: var(--focus-ring);
+}
+
+.horarios-container button {
+    cursor: pointer;
+    border-radius: var(--radius-sm);
+}
+
+@media (max-width: 700px) {
+    #dias-container .dia {
+        flex: 1 1 calc(50% - 10px);
+    }
+}
+
+@media (max-width: 700px) {
+    .configuracao-card {
+        padding: 18px;
+    }
+}
+
+@media (max-width: 700px) {
+    .configuracoes-acoes .btn {
+        width: 100%;
+    }
+}
+

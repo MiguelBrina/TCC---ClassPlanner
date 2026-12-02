@@ -1,0 +1,214 @@
+.sidebar-mini {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 72px;
+    height: 100vh;
+    background-color: var(--bg-card);
+    border-right: 1px solid var(--border-color);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1.25rem 0;
+    z-index: 100;
+    box-shadow: 2px 0 12px rgba(0, 0, 0, 0.02);
+}
+
+.sidebar-top {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+}
+
+/* Logo no topo */
+.sidebar-brand-mini {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    color: var(--text-title);
+    background-color: var(--bg-main);
+    border: 1px solid var(--border-color);
+    margin-bottom: 1.75rem;
+    border-radius: var(--radius-md, 10px);
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.sidebar-brand-mini:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.06);
+}
+
+.sidebar-nav-mini {
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+    width: 100%;
+    align-items: center;
+}
+
+/* Links e Botão de Logout (Base compartilhada) */
+.sidebar-link-mini,
+.btn-logout-mini {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border-radius: var(--radius-md, 10px);
+    color: var(--text-muted);
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.sidebar-link-mini:hover {
+    background-color: var(--bg-main);
+    color: var(--text-title);
+}
+
+.sidebar-link-mini:active,
+.btn-logout-mini:active {
+    transform: scale(0.93);
+}
+
+/* Estado Ativo */
+.sidebar-link-mini.active {
+    background-color: var(--text-title);
+    color: var(--bg-card);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+}
+
+/* Filete lateral indicador de página ativa */
+.sidebar-link-mini.active::before {
+    content: '';
+    position: absolute;
+    left: -14px;
+    width: 4px;
+    height: 20px;
+    background-color: var(--text-title);
+    border-radius: 0 4px 4px 0;
+}
+
+/* Parte Inferior */
+.sidebar-bottom-mini {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.65rem;
+    width: 100%;
+    padding-top: 1rem;
+    border-top: 1px solid var(--border-color);
+}
+
+.logout-form-mini {
+    margin: 0;
+    display: flex;
+    justify-content: center;
+}
+
+.btn-logout-mini {
+    color: #ef4444;
+}
+
+.btn-logout-mini:hover {
+    background-color: rgba(239, 68, 68, 0.1);
+    color: #dc2626;
+}
+
+/* =========================================
+   TOOLTIPS MODERNOS (Hover no Desktop)
+   ========================================= */
+[data-tooltip]::after {
+    content: attr(data-tooltip);
+    position: absolute;
+    left: calc(100% + 14px);
+    top: 50%;
+    transform: translateY(-50%) translateX(-6px);
+    background-color: var(--text-title, #1e293b);
+    color: var(--bg-card, #ffffff);
+    font-size: 0.78rem;
+    font-weight: 500;
+    letter-spacing: 0.01em;
+    padding: 0.4rem 0.75rem;
+    border-radius: 6px;
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    transition: opacity 0.18s ease, transform 0.18s ease;
+    z-index: 200;
+}
+
+[data-tooltip]:hover::after {
+    opacity: 1;
+    transform: translateY(-50%) translateX(0);
+}
+
+/* =========================================
+   CONTEÚDO PRINCIPAL
+   ========================================= */
+.main-with-sidebar {
+    margin-left: 72px;
+    padding: 2rem 2.5rem;
+    min-height: 100vh;
+    width: calc(100% - 72px);
+}
+
+/* =========================================
+   RESPONSIVIDADE (Mobile -> Bottom Bar)
+   ========================================= */
+@media (max-width: 768px) {
+    .sidebar-mini {
+        top: auto;
+        bottom: 0;
+        left: 0;
+        width: 100%;
+        height: 64px;
+        flex-direction: row;
+        justify-content: space-around;
+        padding: 0 1rem;
+        border-right: none;
+        border-top: 1px solid var(--border-color);
+        box-shadow: 0 -2px 12px rgba(0, 0, 0, 0.04);
+    }
+
+    .sidebar-top,
+    .sidebar-nav-mini,
+    .sidebar-bottom-mini {
+        flex-direction: row;
+        width: auto;
+        padding-top: 0;
+        border-top: none;
+        gap: 0.75rem;
+    }
+
+    .sidebar-brand-mini {
+        display: none; /* Esconde a logo no mobile para dar espaço aos links */
+    }
+
+    .sidebar-link-mini.active::before {
+        left: 50%;
+        top: -10px;
+        transform: translateX(-50%);
+        width: 20px;
+        height: 3px;
+        border-radius: 0 0 4px 4px;
+    }
+
+    /* Desativa tooltips flutuantes no touch */
+    [data-tooltip]::after {
+        display: none;
+    }
+
+    .main-with-sidebar {
+        margin-left: 0;
+        width: 100%;
+        padding: 1.5rem 1.25rem 5.5rem 1.25rem; /* Espaço extra embaixo para a barra não cobrir conteúdo */
+    }
+}

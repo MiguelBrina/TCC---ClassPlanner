@@ -1,7 +1,6 @@
 {% load static %}
 
 <!DOCTYPE html>
-
 <html lang="pt-br">
 
 <head>
@@ -12,34 +11,35 @@
 
     <link rel="stylesheet" href="{% static 'core/styles/main.css' %}">
 
-{% block extra_css %}{% endblock %}
-
+    {% block extra_css %}{% endblock %}
 </head>
-
-{% block extra_js %}
-
-<!-- usar para colocar arquivos JS -->
-
-{% endblock %}
 
 <body>
 
-{% if user.is_authenticated %}
-    {% include "includes/header.html" %}
-{% endif %}
+    <!-- Background escuro interativo global -->
+    <div class="bg-interativo" aria-hidden="true">
+        <div class="bg-grade"></div>
+        <div class="bg-lanterna"></div>
+    </div>
 
-<main class="{% if user.is_authenticated %}main-with-sidebar{% else %}container{% endif %}">
-    {% block content %}{% endblock %}
-</main>
+    {% if user.is_authenticated %}
+        {% include "includes/header.html" %}
+    {% endif %}
 
-{% if not user.is_authenticated %}
-    {% include "includes/footer.html" %}
-{% endif %}
+    <main class="{% if user.is_authenticated %}main-with-sidebar{% else %}container{% endif %}">
+        {% block content %}{% endblock %}
+    </main>
 
-<script src="{% static 'account/js/autenticacao.js' %}" defer></script>
-<script src="{% static 'core/js/conteudos.js' %}" defer></script>
+    {% if not user.is_authenticated %}
+        {% include "includes/footer.html" %}
+    {% endif %}
 
+    {% block extra_js %}{% endblock %}
+
+    <script src="{% static 'account/js/autenticacao.js' %}" defer></script>
+    <script src="{% static 'core/js/conteudos.js' %}" defer></script>
+    <script src="{% static 'core/js/background.js' %}" defer></script>
 
 </body>
-
 </html>
+

@@ -1,13 +1,41 @@
-@import url("./agenda.css");
-@import url("./alunos.css");
-@import url("./alunos2.css");
-@import url("./auth.css");
-@import url("./base.css");
-@import url("./componentes.css");
-@import url("./detalhe.css");
-@import url("./editar_aluno.css");
+/* 1. BASE*/
 
-@import url("./footer.css");
+@import url("./base/_reset.css");
+@import url("./base/_variables.css");
+@import url("./base/_typography.css");
+@import url("./base/_background.css");
+
+
+/* 2. LAYOUT */
+
+@import url("./layout/sidebar.css");
+@import url("./layout/container.css");
+@import url("./layout/footer.css");
+
+
+/* 3. COMPONENTS */
+
+@import url("./components/buttons.css");
+@import url("./components/cards.css");
+@import url("./components/forms.css");
+@import url("./components/modals.css");
+
+
+/* 4. PAGES */
+
+@import url("./pages/agenda.css");
+@import url("./pages/cadastro_aluno.css");
+@import url("./pages/configuracoes.css");
+@import url("./pages/detalhe.css");
+@import url("./pages/disciplinas.css");
+@import url("./pages/editar_aluno.css");
+@import url("./pages/lista_alunos.css");
+@import url("./pages/matricular.css");
+@import url("./pages/registro_diario.css");
+
+
+/* 5. ESTILOS ESPECÍFICOS */
+
+@import url("./auth.css");
+
 @import url("./index.css");
-@import url("./sidebar.css");
-@import url("./matricular.css");

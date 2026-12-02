@@ -1,0 +1,78 @@
+/* =========================================================
+   BACKGROUND ESCURO INTERATIVO
+   ========================================================= */
+
+/*
+ * O body cria um contexto de empilhamento.
+ * O fundo fica na camada 0 e os elementos reais da página
+ * ficam acima dele, sem bloquear o mouse.
+ */
+ body {
+    isolation: isolate;
+    background-color: var(--bg-dark-base);
+}
+
+/* Camada fixa que cobre a viewport inteira */
+.bg-interativo {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+
+    overflow: hidden;
+    pointer-events: none;
+    background-color: var(--bg-dark-base);
+
+    --mouse-x: 50vw;
+    --mouse-y: 50vh;
+}
+
+/* Grade arquitetônica discreta */
+.bg-grade {
+    position: absolute;
+    inset: 0;
+
+    background-image:
+        linear-gradient(
+            to right,
+            var(--grid-line) 1px,
+            transparent 1px
+        ),
+        linear-gradient(
+            to bottom,
+            var(--grid-line) 1px,
+            transparent 1px
+        );
+
+    background-size: 40px 40px;
+}
+
+/* Iluminação que acompanha o ponteiro */
+.bg-lanterna {
+    position: absolute;
+    inset: 0;
+
+    background: radial-gradient(
+        550px circle at var(--mouse-x) var(--mouse-y),
+        var(--spotlight-color),
+        rgba(15, 23, 42, 0.05) 45%,
+        transparent 80%
+    );
+
+    transition: opacity 0.3s ease;
+}
+
+/*
+ * Conteúdo direto do body acima do background.
+ * Isso mantém sidebar, conteúdo e footer clicáveis.
+ */
+body > :not(.bg-interativo) {
+    position: relative;
+    z-index: 1;
+}
+
+/* Em dispositivos sem ponteiro preciso, mantém a iluminação central. */
+@media (prefers-reduced-motion: reduce) {
+    .bg-lanterna {
+        transition: none;
+    }
+}

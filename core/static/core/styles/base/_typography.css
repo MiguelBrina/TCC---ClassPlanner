@@ -1,0 +1,60 @@
+body {
+    font-family: 'DM Sans', 'Inter', system-ui, -apple-system, sans-serif;
+    color: var(--text-body);
+    line-height: 1.6;
+    background-color: var(--bg-main);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+h1, h2, h3, h4, h5, h6 
+{
+    color: var(--text-title);
+    font-weight: 700;
+    line-height: 1.25;
+}
+
+h1 { font-size: 36px; }
+h2 { font-size: 28px; }
+h3 { font-size: 20px; }
+
+p 
+{
+    margin-bottom: 16px;
+}
+
+a 
+{
+    color: var(--text-title);
+    text-decoration: none;
+    transition: var(--transition);
+}
+
+a:hover 
+{
+    opacity: 0.8;
+}
+
+.container h1 {
+    margin-bottom: 8px;
+}
+
+
+.container h2 {
+    margin-top: 30px;
+    margin-bottom: 14px;
+}
+
+
+.container p {
+    color: var(--muted);
+}
+
+/* mensagens vazias */
+
+.text-muted {
+    color: var(--muted);
+}
+
+

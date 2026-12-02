@@ -1,0 +1,6 @@
+.disciplina-actions button 
+{
+    cursor: pointer;
+    border-radius: var(--radius-sm);
+    transition: var(--transition);
+}

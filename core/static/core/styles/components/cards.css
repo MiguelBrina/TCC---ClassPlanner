@@ -1,0 +1,57 @@
+.card,
+.disciplina-card,
+.tema-card,
+.conteudo-card {
+    position: relative;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 20px;
+    min-width: 50px;
+    cursor: pointer;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+    transition:
+        border-color 0.15s ease,
+        box-shadow 0.15s ease,
+        transform 0.15s ease;
+}
+
+.card:hover,
+.disciplina-card:hover,
+.tema-card:hover,
+.conteudo-card:hover {
+    border-color: var(--border-hover);
+    box-shadow: var(--shadow-lg);
+    transform: translateY(-1px);
+}
+
+
+.card-title {
+    margin: 0 0 12px;
+    font-size: 18px;
+    line-height: 1.35;
+}
+
+
+.card-title a {
+    color: var(--text);
+}
+
+
+.card-title a:hover {
+    color: var(--primary);
+}
+
+.disciplina-color-tag {
+    width: 100%;
+    height: 5px;
+    margin: -20px -20px 18px;
+    width: calc(100% + 40px);
+    border-radius: 7px 7px 0 0;
+}
+
+.disciplina-info {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
