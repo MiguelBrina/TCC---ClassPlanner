@@ -1,166 +1,208 @@
 {% extends "base.html" %}
 {% load static %}
 
-{% block title %}
-    Temas de {{ disciplina.nome }} - ClassPlanner
+{% block title %}Temas de {{ disciplina.nome }} - ClassPlanner{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'core/styles/pages/temas.css' %}">
 {% endblock %}
 
 {% block content %}
+<div class="container temas-page" style="--disciplina-cor: {{ disciplina.cor|default:'#2563eb' }};">
 
-<div class="container">
+    <!-- Cabeçalho com Identidade da Disciplina e Voltar -->
+    <header class="page-header">
+        <div class="page-header-info">
+            <nav class="breadcrumb" aria-label="Navegação">
+                <a href="{% url 'lista_disciplinas' %}">Disciplinas</a>
+                <span aria-hidden="true">/</span>
+                <span class="breadcrumb-current">{{ disciplina.nome }}</span>
+            </nav>
 
-    <header>
+            <div class="title-with-dot">
+                <span class="disciplina-dot" aria-hidden="true"></span>
+                <h1>Temas de {{ disciplina.nome }}</h1>
+            </div>
 
-        <h1>
-            Temas de {{ disciplina.nome }}
-        </h1>
+            <p class="page-subtitle">
+                Organize os módulos e tópicos desta disciplina. 
+                <span class="hint-badge">Dica: dê 2 cliques no card para editar</span>
+            </p>
+        </div>
 
-        <a
-            href="{% url 'lista_disciplinas' %}"
-            class="btn btn-outline"
-        >
-            Voltar para disciplinas
-        </a>
-
+        <div class="page-header-actions">
+            <a href="{% url 'lista_disciplinas' %}" class="btn btn-outline">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <line x1="19" y1="12" x2="5" y2="12"></line>
+                    <polyline points="12 19 5 12 12 5"></polyline>
+                </svg>
+                Voltar para disciplinas
+            </a>
+        </div>
     </header>
 
-    <section>
-
-        <h2>Adicionar tema</h2>
-
+    <!-- Formulário Rápido de Adição -->
+    <section class="add-tema-card">
         <form
             method="post"
             action="{% url 'lista_temas' disciplina.id %}"
+            class="inline-add-form"
         >
-
             {% csrf_token %}
 
-            {{ form.non_field_errors }}
-            {{ form.nome.errors }}
-
-            <label for="id_nome">
-                Nome do tema
-            </label>
-
-            <input 
-                type="text" 
-                id="id_nome" 
-                name="nome" 
-                class="form-control" 
-                value="{{ form.nome.value|default:'' }}" 
-                required>
+            <div class="inline-input-group">
+                <label for="id_nome" class="sr-only">Nome do tema</label>
+                <input 
+                    type="text" 
+                    id="id_nome" 
+                    name="nome" 
+                    class="form-control" 
+                    placeholder="Novo tema (ex: Introdução à Modelagem de Dados...)"
+                    value="{{ form.nome.value|default:'' }}" 
+                    required
+                >
+            </div>
 
             <button type="submit" class="btn btn-primary">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <line x1="12" y1="5" x2="12" y2="19"></line>
+                    <line x1="5" y1="12" x2="19" y2="12"></line>
+                </svg>
                 Adicionar tema
             </button>
-
         </form>
 
+        {% if form.non_field_errors or form.nome.errors %}
+            <div class="form-errors-box">
+                {{ form.non_field_errors }}
+                {{ form.nome.errors }}
+            </div>
+        {% endif %}
     </section>
 
-    <section>
+    <!-- Lista de Temas -->
+    <section class="temas-section">
+        <div class="section-bar">
+            <h2>Temas cadastrados</h2>
+            <span class="count-pill">{{ temas|length }} tema{{ temas|length|pluralize }}</span>
+        </div>
 
-        <h2>Temas cadastrados</h2>
-
-        <div class="grid-3" id="temas-grid">
+        <div class="grid-3 temas-grid" id="temas-grid">
 
             {% for tema in temas %}
-
                 <article
                     class="card tema-card"
                     data-editar-url="{% url 'editar_tema' tema.id %}"
-                    data-id="{{ tema.id }}">
+                    data-id="{{ tema.id }}"
+                >
+                    <div class="tema-card-top">
+                        <span class="tema-order-badge">Tema #{{ forloop.counter }}</span>
 
-                    <h3 class="card-title">
+                        <form
+                            method="post"
+                            action="{% url 'excluir_tema' tema.id %}"
+                            class="form-excluir"
+                            data-mensagem="Tem certeza que deseja excluir este tema? Todos os seus conteúdos também serão excluídos."
+                        >
+                            {% csrf_token %}
+                            <button
+                                type="submit"
+                                class="btn-icon-danger"
+                                title="Excluir tema"
+                                aria-label="Excluir {{ tema.nome }}"
+                            >
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <polyline points="3 6 5 6 21 6"></polyline>
+                                    <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                                </svg>
+                            </button>
+                        </form>
+                    </div>
 
+                    <h3 class="card-title tema-title">
                         <a href="{% url 'lista_conteudos' tema.id %}">
                             {{ tema.nome }}
                         </a>
-
                     </h3>
 
-                    <form method="post"
-                        action="{% url 'excluir_tema' tema.id %}"
-                        class="form-excluir"
-                        data-mensagem="Tem certeza que deseja excluir este tema? Todos os seus conteúdos também serão excluídos.">
-
-                        {% csrf_token %}
-
-                        <button type="submit">
-                            Excluir
-                        </button>
-
-                    </form>
-
+                    <div class="tema-card-footer">
+                        <a href="{% url 'lista_conteudos' tema.id %}" class="tema-link">
+                            Gerenciar conteúdos
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <line x1="5" y1="12" x2="19" y2="12"></line>
+                                <polyline points="12 5 19 12 12 19"></polyline>
+                            </svg>
+                        </a>
+                    </div>
                 </article>
+
             {% empty %}
-
-                <p class="text-muted">
-                    Nenhum tema cadastrado nesta disciplina.
-                </p>
-
+                <div class="empty-state">
+                    <div class="empty-state-icon">
+                        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                            <polyline points="14 2 14 8 20 8"></polyline>
+                            <line x1="16" y1="13" x2="8" y2="13"></line>
+                            <line x1="16" y1="17" x2="8" y2="17"></line>
+                        </svg>
+                    </div>
+                    <h3>Nenhum tema cadastrado nesta disciplina</h3>
+                    <p>Use o campo acima para adicionar o primeiro tema de <strong>{{ disciplina.nome }}</strong>.</p>
+                </div>
             {% endfor %}
 
         </div>
-
     </section>
 
 </div>
 
+<!-- Modal de Edição (IDs e data-attributes preservados para o temas.js) -->
 <div
     id="tema-modal"
+    class="modal-overlay"
     style="display: none;"
     data-auto-open="{% if edicao_com_erro %}true{% else %}false{% endif %}"
     {% if edicao_com_erro and tema_edicao_id %}
         data-editar-url="{% url 'editar_tema' tema_edicao_id %}"
     {% endif %}
 >
-
     <div class="modal-card">
 
         <div class="modal-header">
-
-            <h2 id="tema-modal-titulo">
-                Editar tema
-            </h2>
-
+            <h2 id="tema-modal-titulo">Editar tema</h2>
             <button
                 type="button"
                 id="fechar-tema-modal"
                 class="btn-close"
                 aria-label="Fechar"
             >
-                X
+                &times;
             </button>
-
         </div>
 
         <form
             method="post"
             id="tema-form-edicao"
+            class="modal-form"
         >
-
             {% csrf_token %}
 
-            <label for="tema-nome">
-                Nome do tema
-            </label>
-
-            <input
-                type="text"
-                id="tema-nome"
-                name="nome"
-                class="form-control"
-                value="{{ form_edicao.nome.value|default:'' }}"
-                required
-            >
-
-            {% if edicao_com_erro %}
-                {{ form_edicao.nome.errors }}
-            {% endif %}
+            <div class="form-group">
+                <label for="tema-nome">Nome do tema</label>
+                <input
+                    type="text"
+                    id="tema-nome"
+                    name="nome"
+                    class="form-control"
+                    value="{{ form_edicao.nome.value|default:'' }}"
+                    required
+                >
+                {% if edicao_com_erro %}
+                    {{ form_edicao.nome.errors }}
+                {% endif %}
+            </div>
 
             <div class="modal-actions">
-
                 <button
                     type="button"
                     id="cancelar-tema-modal"
@@ -168,26 +210,25 @@
                 >
                     Cancelar
                 </button>
-
                 <button
                     type="submit"
                     class="btn btn-primary"
                 >
                     Salvar
                 </button>
-
             </div>
-
         </form>
 
-        <button
-            type="button"
-            id="excluir-tema-modal"
-            class="btn btn-outline"
-            style="display: none;"
-        >
-            Excluir tema
-        </button>
+        <div class="modal-danger-zone">
+            <button
+                type="button"
+                id="excluir-tema-modal"
+                class="btn btn-danger-outline"
+                style="display: none;"
+            >
+                Excluir tema
+            </button>
+        </div>
 
         <form
             method="post"
@@ -198,9 +239,7 @@
         </form>
 
     </div>
-
 </div>
 
-<script src="{% static 'core/js/temas.js' %}"defer></script>
-
+<script src="{% static 'core/js/temas.js' %}" defer></script>
 {% endblock %}

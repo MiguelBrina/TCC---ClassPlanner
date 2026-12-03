@@ -1,0 +1,361 @@
+/* =========================================
+   PÁGINA DE TEMAS (pages/temas.css)
+   ========================================= */
+
+.temas-page {
+    padding-top: 2rem;
+    padding-bottom: 4rem;
+}
+
+/* --- Cabeçalho e Breadcrumb --- */
+.temas-page .page-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1.5rem;
+    padding-bottom: 1.5rem;
+    margin-bottom: 1.75rem;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.breadcrumb {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-size: 0.8125rem;
+    color: var(--text-muted);
+    margin-bottom: 0.55rem;
+}
+
+.breadcrumb a {
+    color: var(--accent-main);
+    font-weight: 500;
+    text-decoration: none;
+}
+
+.breadcrumb a:hover {
+    text-decoration: underline;
+}
+
+.breadcrumb-current {
+    color: var(--text-body);
+    font-weight: 600;
+}
+
+.title-with-dot {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 0.4rem;
+}
+
+.disciplina-dot {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background-color: var(--disciplina-cor, var(--accent-main));
+    box-shadow: 0 0 0 4px rgba(15, 23, 42, 0.06);
+    flex-shrink: 0;
+}
+
+.temas-page .page-header-info h1 {
+    font-size: 1.85rem;
+    font-weight: 700;
+    color: var(--text-title);
+    letter-spacing: -0.02em;
+}
+
+.temas-page .page-subtitle {
+    font-size: 0.95rem;
+    color: var(--text-muted);
+    line-height: 1.55;
+}
+
+.hint-badge {
+    display: inline-block;
+    margin-left: 0.35rem;
+    padding: 0.15rem 0.6rem;
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--accent-main);
+    background-color: var(--accent-soft);
+    border: 1px solid var(--accent-border);
+    border-radius: 999px;
+}
+
+.temas-page .page-header-actions .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+}
+
+/* --- Barra Rápida de Adição de Tema --- */
+.add-tema-card {
+    background-color: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-left: 4px solid var(--disciplina-cor, var(--accent-main));
+    border-radius: var(--radius-lg);
+    padding: 1.15rem 1.25rem;
+    margin-bottom: 2.25rem;
+    box-shadow: var(--shadow-sm);
+}
+
+.inline-add-form {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+}
+
+.inline-input-group {
+    flex: 1;
+}
+
+.inline-add-form .form-control {
+    width: 100%;
+    height: 42px;
+}
+
+.inline-add-form .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    height: 42px;
+    padding: 0 1.25rem;
+    flex-shrink: 0;
+}
+
+.sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    border: 0;
+}
+
+.form-errors-box {
+    margin-top: 0.75rem;
+    padding: 0.65rem 0.9rem;
+    font-size: 0.85rem;
+    color: var(--danger-main);
+    background-color: var(--danger-bg);
+    border: 1px solid var(--danger-border);
+    border-radius: var(--radius-sm);
+}
+
+/* --- Barra da Seção --- */
+.section-bar {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 1.25rem;
+}
+
+.section-bar h2 {
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: var(--text-title);
+}
+
+.count-pill {
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    background-color: var(--bg-card);
+    border: 1px solid var(--border-color);
+    padding: 0.2rem 0.65rem;
+    border-radius: 999px;
+}
+
+/* --- Grid e Cards de Temas --- */
+.temas-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+    gap: 1.25rem;
+}
+
+.tema-card {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    background-color: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-top: 3px solid var(--disciplina-cor, var(--accent-main));
+    border-radius: var(--radius-lg);
+    padding: 1.25rem 1.35rem;
+    box-shadow: var(--shadow-sm);
+    transition: var(--transition);
+    cursor: pointer;
+    user-select: none;
+}
+
+.tema-card:hover {
+    transform: translateY(-3px);
+    border-color: var(--border-hover);
+    border-top-color: var(--disciplina-cor, var(--accent-main));
+    box-shadow: var(--shadow-lg);
+}
+
+.tema-card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 0.75rem;
+}
+
+.tema-order-badge {
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--text-muted);
+    background-color: var(--bg-main);
+    padding: 0.2rem 0.55rem;
+    border-radius: var(--radius-sm);
+}
+
+.btn-icon-danger {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    border-radius: var(--radius-sm);
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: var(--transition);
+}
+
+.btn-icon-danger:hover {
+    color: var(--danger-main);
+    background-color: var(--danger-bg);
+    border-color: var(--danger-border);
+}
+
+.tema-title {
+    font-size: 1.125rem;
+    font-weight: 700;
+    margin-bottom: 1.25rem;
+    line-height: 1.35;
+}
+
+.tema-title a {
+    color: var(--text-title);
+    text-decoration: none;
+    transition: var(--transition);
+}
+
+.tema-title a:hover {
+    color: var(--accent-main);
+}
+
+.tema-card-footer {
+    padding-top: 0.85rem;
+    border-top: 1px solid var(--border-color);
+}
+
+.tema-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--accent-main);
+    text-decoration: none;
+    transition: var(--transition);
+}
+
+.tema-link:hover {
+    color: var(--accent-hover);
+    gap: 0.65rem;
+}
+
+/* --- Estado Vazio --- */
+.empty-state {
+    grid-column: 1 / -1;
+    text-align: center;
+    padding: 3.5rem 1.5rem;
+    background-color: var(--bg-card);
+    border: 1px dashed var(--border-hover);
+    border-radius: var(--radius-lg);
+}
+
+.empty-state-icon {
+    width: 52px;
+    height: 52px;
+    margin: 0 auto 1rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background-color: var(--accent-soft);
+    color: var(--accent-main);
+}
+
+.empty-state h3 {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--text-title);
+    margin-bottom: 0.4rem;
+}
+
+.empty-state p {
+    font-size: 0.925rem;
+    color: var(--text-muted);
+    max-width: 440px;
+    margin: 0 auto;
+}
+
+/* --- Modal --- */
+.modal-form .form-group {
+    margin-bottom: 1.25rem;
+}
+
+.modal-form label {
+    display: block;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--text-title);
+    margin-bottom: 0.45rem;
+}
+
+.modal-danger-zone {
+    margin-top: 1rem;
+}
+
+.btn-danger-outline {
+    width: 100%;
+    padding: 0.65rem 1rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--danger-main);
+    background-color: var(--danger-bg);
+    border: 1px solid var(--danger-border);
+    border-radius: var(--radius-md);
+    cursor: pointer;
+    transition: var(--transition);
+}
+
+.btn-danger-outline:hover {
+    background-color: var(--danger-main);
+    color: var(--text-light);
+}
+
+/* --- Responsividade --- */
+@media (max-width: 680px) {
+    .temas-page .page-header,
+    .inline-add-form {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .temas-page .page-header-actions .btn,
+    .inline-add-form .btn {
+        width: 100%;
+        justify-content: center;
+    }
+}

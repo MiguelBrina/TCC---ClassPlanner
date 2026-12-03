@@ -1,95 +1,122 @@
 {% extends "base.html" %}
 {% load static %}
 
-{% block title %}
-    Disciplinas - ClassPlanner
+{% block title %}Disciplinas - ClassPlanner{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'core/styles/pages/disciplinas.css' %}">
 {% endblock %}
 
 {% block content %}
+<div class="container disciplinas-page">
 
-<div class="container">
+    <!-- Cabeçalho com Ação Principal Alinhada -->
+    <header class="page-header">
+        <div class="page-header-info">
+            <h1>Disciplinas</h1>
+            <p class="page-subtitle">
+                Gerencie suas disciplinas e organize sua grade por cores. 
+                <span class="hint-badge">Dica: dê 2 cliques no card para editar</span>
+            </p>
+        </div>
 
-    <header>
-        <h1>Disciplinas</h1>
-
-        <p>
-            Gerencie suas disciplinas e dê uma cor para cada uma, também edite sua disciplina,tema ou conteúdo dando 2 cliques em cima do lado direito da caixa.
-        </p>
+        <div class="page-header-actions">
+            <button
+                type="button"
+                id="abrir-nova-disciplina"
+                class="btn btn-primary"
+            >
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <line x1="12" y1="5" x2="12" y2="19"></line>
+                    <line x1="5" y1="12" x2="19" y2="12"></line>
+                </svg>
+                Nova disciplina
+            </button>
+        </div>
     </header>
 
-    <section>
-        <button
-            type="button"
-            id="abrir-nova-disciplina"
-            class="btn btn-primary"
-        >
-            Nova disciplina
-        </button>
-    </section>
+    <!-- Listagem -->
+    <section class="disciplinas-section">
+        <div class="section-bar">
+            <h2>Suas disciplinas</h2>
+            <span class="count-pill">{{ disciplinas|length }} cadastrada{{ disciplinas|length|pluralize }}</span>
+        </div>
 
-    <section>
-
-        <h2>Suas disciplinas</h2>
-
-        <div
-            class="grid-3"
-            id="disciplinas-grid"
-        >
+        <div class="grid-3 disciplinas-grid" id="disciplinas-grid">
 
             {% for disciplina in disciplinas %}
-
                 <article
                     class="card disciplina-card"
                     data-editar-url="{% url 'editar_disciplina' disciplina.id %}"
                     data-id="{{ disciplina.id }}"
+                    style="--card-accent: {{ disciplina.cor }};"
                 >
+                    <div class="disciplina-card-top">
+                        <div class="disciplina-color-info">
+                            <span
+                                class="disciplina-color-tag"
+                                style="background-color: {{ disciplina.cor }};"
+                            ></span>
+                            <span class="disciplina-hex">{{ disciplina.cor }}</span>
+                        </div>
 
-                    <div
-                        class="disciplina-color-tag"
-                        style="background-color: {{ disciplina.cor }};"
-                    ></div>
+                        <form
+                            method="post"
+                            action="{% url 'excluir_disciplina' disciplina.id %}"
+                            class="form-excluir"
+                            data-mensagem="Tem certeza que deseja excluir esta disciplina? Todos os seus temas e conteúdos também serão excluídos."
+                        >
+                            {% csrf_token %}
+                            <button
+                                type="submit"
+                                class="btn-icon-danger"
+                                title="Excluir disciplina"
+                                aria-label="Excluir {{ disciplina.nome }}"
+                            >
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <polyline points="3 6 5 6 21 6"></polyline>
+                                    <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                                </svg>
+                            </button>
+                        </form>
+                    </div>
 
-                    <h3 class="card-title">
+                    <h3 class="card-title disciplina-title">
                         <a href="{% url 'lista_temas' disciplina.id %}">
                             {{ disciplina.nome }}
                         </a>
                     </h3>
 
-                    <p>
-                        Cor: {{ disciplina.cor }}
-                    </p>
-
-                    <form
-                        method="post"
-                        action="{% url 'excluir_disciplina' disciplina.id %}"
-                        class="form-excluir"
-                        data-mensagem="Tem certeza que deseja excluir esta disciplina? Todos os seus temas e conteúdos também serão excluídos."
-                    >
-
-                        {% csrf_token %}
-
-                        <button type="submit">
-                            Excluir
-                        </button>
-
-                    </form>
-
+                    <div class="disciplina-card-footer">
+                        <a href="{% url 'lista_temas' disciplina.id %}" class="disciplina-link">
+                            Acessar temas e conteúdos
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <line x1="5" y1="12" x2="19" y2="12"></line>
+                                <polyline points="12 5 19 12 12 19"></polyline>
+                            </svg>
+                        </a>
+                    </div>
                 </article>
 
             {% empty %}
-
-                <p class="text-muted">
-                    Nenhuma disciplina cadastrada ainda.
-                </p>
-
+                <div class="empty-state">
+                    <div class="empty-state-icon">
+                        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+                            <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+                        </svg>
+                    </div>
+                    <h3>Nenhuma disciplina cadastrada</h3>
+                    <p>Crie sua primeira disciplina para começar a estruturar temas, planos de aula e conteúdos.</p>
+                </div>
             {% endfor %}
 
         </div>
-
     </section>
 
 </div>
 
+<!-- Modal (IDs e data-attributes preservados para o disciplinas.js) -->
 <div
     id="disciplina-modal"
     class="modal-overlay"
@@ -100,73 +127,66 @@
         data-editar-url="{% url 'editar_disciplina' disciplina_edicao_id %}"
     {% endif %}
 >
-
     <div class="modal-card">
 
         <div class="modal-header">
-
-            <h2 id="disciplina-modal-titulo">
-                Nova disciplina
-            </h2>
-
+            <h2 id="disciplina-modal-titulo">Nova disciplina</h2>
             <button
                 type="button"
                 id="fechar-disciplina-modal"
                 class="btn-close"
                 aria-label="Fechar"
             >
-                X
+                &times;
             </button>
-
         </div>
 
         <form
             method="post"
             id="disciplina-form"
             action="{% url 'lista_disciplinas' %}"
+            class="modal-form"
         >
-
             {% csrf_token %}
 
-            <label for="disciplina-nome">
-                Nome da disciplina
-            </label>
+            <div class="form-group">
+                <label for="disciplina-nome">Nome da disciplina</label>
+                <input
+                    type="text"
+                    id="disciplina-nome"
+                    name="nome"
+                    class="form-control"
+                    placeholder="Ex: Banco de Dados, Matemática..."
+                    value="{% if edicao_com_erro %}{{ form_edicao.nome.value|default:'' }}{% else %}{{ form.nome.value|default:'' }}{% endif %}"
+                    required
+                >
+                {% if edicao_com_erro %}
+                    {{ form_edicao.nome.errors }}
+                {% else %}
+                    {{ form.nome.errors }}
+                {% endif %}
+            </div>
 
-            <input
-                type="text"
-                id="disciplina-nome"
-                name="nome"
-                class="form-control"
-                value="{% if edicao_com_erro %}{{ form_edicao.nome.value|default:'' }}{% else %}{{ form.nome.value|default:'' }}{% endif %}"
-                required
-            >
-
-            {% if edicao_com_erro %}
-                {{ form_edicao.nome.errors }}
-            {% else %}
-                {{ form.nome.errors }}
-            {% endif %}
-
-            <label for="disciplina-cor">
-                Cor de identificação
-            </label>
-
-            <input
-                type="color"
-                id="disciplina-cor"
-                name="cor"
-                class="form-control"
-                value="{% if edicao_com_erro %}{{ form_edicao.cor.value|default:'#3b82f6' }}{% else %}{{ form.cor.value|default:'#3b82f6' }}{% endif %}"
-            >
-
-            {% if edicao_com_erro %}
-                {{ form_edicao.cor.errors }}
-            {% else %}
-                {{ form.cor.errors }}
-            {% endif %}
+            <div class="form-group">
+                <label for="disciplina-cor">Cor de identificação</label>
+                <div class="color-picker-wrapper">
+                    <input
+                        type="color"
+                        id="disciplina-cor"
+                        name="cor"
+                        class="form-control color-input"
+                        value="{% if edicao_com_erro %}{{ form_edicao.cor.value|default:'#2563eb' }}{% else %}{{ form.cor.value|default:'#2563eb' }}{% endif %}"
+                    >
+                    <span class="color-helper">Escolha uma cor para destacar os cards e horários desta matéria.</span>
+                </div>
+                {% if edicao_com_erro %}
+                    {{ form_edicao.cor.errors }}
+                {% else %}
+                    {{ form.cor.errors }}
+                {% endif %}
+            </div>
 
             <div class="modal-actions">
-
                 <button
                     type="button"
                     id="cancelar-disciplina-modal"
@@ -174,41 +194,36 @@
                 >
                     Cancelar
                 </button>
-
                 <button
                     type="submit"
                     class="btn btn-primary"
                 >
                     Salvar
                 </button>
-
             </div>
-
         </form>
 
-        <button
-            type="button"
-            id="excluir-disciplina-modal"
-            class="btn btn-outline"
-            style="display: none;"
-        >
-            Excluir disciplina
-        </button>
+        <div class="modal-danger-zone">
+            <button
+                type="button"
+                id="excluir-disciplina-modal"
+                class="btn btn-danger-outline"
+                style="display: none;"
+            >
+                Excluir disciplina
+            </button>
+        </div>
 
         <form
             method="post"
             id="disciplina-form-excluir"
             style="display: none;"
         >
-
             {% csrf_token %}
-
         </form>
 
     </div>
-
 </div>
 
 <script src="{% static 'core/js/disciplinas.js' %}" defer></script>
-
 {% endblock %}

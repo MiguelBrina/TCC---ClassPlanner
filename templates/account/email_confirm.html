@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% load static i18n %}
+
+<h1 style="color: red;">TESTE - TEMPLATE PERSONALIZADO</h1>
+
+{% block title %}
+    Confirmar e-mail - ClassPlanner
+{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'core/styles/auth.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="auth-page">
+    <div class="auth-card auth-status-card">
+
+        {% if confirmation %}
+            <div class="auth-status-icon is-accent" aria-hidden="true">
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="2" y="4" width="20" height="16" rx="2"></rect>
+                    <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path>
+                </svg>
+            </div>
+
+            <h1>Confirmar e-mail</h1>
+
+            <p class="auth-subtitle">
+                Confirme seu endereço de e-mail
+                {% if confirmation.email_address.email %}
+                    <strong class="auth-highlight-email">{{ confirmation.email_address.email }}</strong>
+                {% endif %}
+                para ativar sua conta e continuar.
+            </p>
+
+            <form method="post" action="{% url 'account_confirm_email' confirmation.key %}" class="auth-form">
+                {% csrf_token %}
+                <button type="submit" class="auth-submit">
+                    Confirmar e-mail
+                </button>
+            </form>
+
+        {% else %}
+            <div class="auth-status-icon is-danger" aria-hidden="true">
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <line x1="12" y1="8" x2="12" y2="12"></line>
+                    <line x1="12" y1="16" x2="12.01" y2="16"></line>
+                </svg>
+            </div>
+
+            <h1>Link inválido ou expirado</h1>
+
+            <p class="auth-subtitle">
+                Este link de confirmação de e-mail não é mais válido ou já foi utilizado.
+            </p>
+
+            <a href="{% url 'login' %}" class="auth-submit auth-submit-link">
+                Voltar para o login
+            </a>
+        {% endif %}
+
+        <p class="auth-footer">
+            Precisa de uma nova conta?
+            <a href="{% url 'cadastro' %}">Criar conta</a>
+        </p>
+
+    </div>
+</div>
+{% endblock %}

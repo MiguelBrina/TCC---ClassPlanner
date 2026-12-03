@@ -1,73 +1,161 @@
 {% extends "base.html" %}
 {% load static %}
 
-{% block title %}ClassPlanner{% endblock %}
+{% block title %}ClassPlanner — Planejamento escolar inteligente{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'core/styles/index.css' %}">
+{% endblock %}
 
 {% block content %}
-<div class="container">
+<div class="vitrine-wrapper">
+    <div class="container">
 
-    <!-- Login -->
-    <section class="hero-section">
-        <h1>Planejamento escolar sem complicação</h1>
-        <p class="text-muted">
-            O ClassPlanner é a solução perfeita para professores organizarem suas aulas, 
-            horários e conteúdos em um único lugar.
-        </p>
-
-        <div class="flex-center" style="margin-top: 2rem;">
-            <a href="{% url 'login' %}" class="btn btn-primary">Entrar na plataforma</a>
-            <a href="{% url 'cadastro' %}" class="btn btn-outline">Criar conta gratuita</a>
-        </div>
-    </section>
-
-    <!-- Solução -->
-    <section style="margin-bottom: 4rem;">
-        <div class="text-center">
-            <h2>A Solução</h2>
-            <p class="text-muted">Tudo o que você precisa para otimizar sua rotina acadêmica.</p>
-        </div>
-
-        <div class="grid-3">
-            <div class="card">
-                <h3 class="card-title"> Planos de Aula</h3>
-                <p class="text-muted">Crie, edite e estruture seus conteúdos letivos de forma rápida e padronizada.</p>
-            </div>
-
-            <div class="card">
-                <h3 class="card-title"> Gestão de Horários</h3>
-                <p class="text-muted">Visualização clara das suas turmas, disciplinas e prazos importantes em um só painel.</p>
-            </div>
-
-            <div class="card">
-                <h3 class="card-title"> Centralização</h3>
-                <p class="text-muted">Chega de anotações perdidas. Mantenha todos os seus materiais e registros organizados.</p>
-            </div>
-        </div>
-    </section>
-
-    <!-- Objetivo -->
-    <section style="margin-bottom: 4rem;">
-        <div class="card" style="text-align: center; padding: 3rem 2rem;">
-            <h2>Nosso Objetivo</h2>
-            <p class="text-muted" style="max-width: 700px; margin: 1rem auto 0 auto;">
-                Devolver ao professor o seu bem mais precioso: <strong>o tempo</strong>. 
-                Reduzimos a burocracia e a sobrecarga de tarefas administrativas para que você 
-                possa focar no que realmente importa — ensinar.
+        <!-- HERO SECTION -->
+        <section class="vitrine-hero">
+            <span class="vitrine-badge">Gestão Acadêmica &bull; TCC ClassPlanner</span>
+            <h1 class="vitrine-title">
+                Planejamento escolar <span class="text-highlight">sem complicação</span>
+            </h1>
+            <p class="vitrine-subtitle">
+                Organize disciplinas, estruture planos de aula, acompanhe alunos e registre o diário de classe em uma única plataforma rápida e intuitiva.
             </p>
-        </div>
-    </section>
 
-    <!-- Sobre nós -->
-    <section style="margin-bottom: 2rem;">
-        <div class="text-center" style="max-width: 700px; margin: 0 auto;">
-            <h2>Sobre Nós</h2>
-            <p class="text-muted" style="margin-top: 1rem;">
-                O <strong>ClassPlanner</strong> nasceu como um projeto focado em resolver problemas reais 
-                da rotina docente. Unimos tecnologia intuitiva, design minimalista e praticidade para criar 
-                uma ferramenta que atende de fato às necessidades do seu ambiente profissional.
-            </p>
-        </div>
-    </section>
+            <div class="vitrine-actions">
+                <a href="{% url 'login' %}" class="btn btn-primary btn-lg">Entrar na plataforma</a>
+                <a href="{% url 'cadastro' %}" class="btn btn-outline btn-lg">Criar conta gratuita</a>
+            </div>
 
+            <!-- Mockup Visual do Sistema (CSS Puro) -->
+            <div class="vitrine-mockup" aria-hidden="true">
+                <div class="mockup-header">
+                    <span class="dot"></span>
+                    <span class="dot"></span>
+                    <span class="dot"></span>
+                    <span class="mockup-url">classplanner.app/painel</span>
+                </div>
+                <div class="mockup-body">
+                    <div class="mockup-sidebar">
+                        <div class="mockup-nav-item active"></div>
+                        <div class="mockup-nav-item"></div>
+                        <div class="mockup-nav-item"></div>
+                        <div class="mockup-nav-item"></div>
+                    </div>
+                    <div class="mockup-content">
+                        <div class="mockup-top-bar">
+                            <div class="mockup-pill"></div>
+                            <div class="mockup-btn"></div>
+                        </div>
+                        <div class="mockup-grid">
+                            <div class="mockup-card">
+                                <span class="mockup-tag blue">Disciplina</span>
+                                <div class="mockup-line title"></div>
+                                <div class="mockup-line"></div>
+                                <div class="mockup-line short"></div>
+                            </div>
+                            <div class="mockup-card">
+                                <span class="mockup-tag green">Diário em dia</span>
+                                <div class="mockup-line title"></div>
+                                <div class="mockup-line"></div>
+                                <div class="mockup-line short"></div>
+                            </div>
+                            <div class="mockup-card">
+                                <span class="mockup-tag slate">Agenda</span>
+                                <div class="mockup-line title"></div>
+                                <div class="mockup-line"></div>
+                                <div class="mockup-line short"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- A SOLUÇÃO -->
+        <section class="vitrine-section">
+            <div class="section-header">
+                <span class="section-eyebrow">Funcionalidades</span>
+                <h2>Tudo o que você precisa na rotina docente</h2>
+                <p>Ferramentas pensadas para reduzir o trabalho operacional antes, durante e depois da aula.</p>
+            </div>
+
+            <div class="vitrine-grid-3">
+                <article class="feature-card">
+                    <div class="feature-icon">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+                            <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+                        </svg>
+                    </div>
+                    <h3>Planos de Aula e Temas</h3>
+                    <p>Estruture ementas, conteúdos programáticos e materiais por disciplina de forma padronizada e reutilizável.</p>
+                </article>
+
+                <article class="feature-card">
+                    <div class="feature-icon">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                            <line x1="16" y1="2" x2="16" y2="6"></line>
+                            <line x1="8" y1="2" x2="8" y2="6"></line>
+                            <line x1="3" y1="10" x2="21" y2="10"></line>
+                        </svg>
+                    </div>
+                    <h3>Agenda e Horários</h3>
+                    <p>Visualize suas turmas, compromissos letivos e prazos importantes em um painel claro e sem ruído visual.</p>
+                </article>
+
+                <article class="feature-card">
+                    <div class="feature-icon">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                            <circle cx="9" cy="7" r="4"></circle>
+                            <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                            <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                        </svg>
+                    </div>
+                    <h3>Diário e Turmas</h3>
+                    <p>Matricule alunos, registre aulas ministradas e mantenha o histórico acadêmico centralizado em um só lugar.</p>
+                </article>
+            </div>
+        </section>
+
+        <!-- NOSSO OBJETIVO (Banner de Destaque Escuro) -->
+        <section class="vitrine-section">
+            <div class="objective-banner">
+                <div class="objective-content">
+                    <span class="objective-tag">Nosso Objetivo</span>
+                    <h2>Devolver ao professor o seu bem mais precioso: o tempo.</h2>
+                    <p>
+                        Reduzimos a burocracia das planilhas soltas e anotações dispersas para que você dedique sua energia ao que realmente importa: <strong>ensinar</strong>.
+                    </p>
+                </div>
+                <div class="objective-metrics">
+                    <div class="metric-box">
+                        <span class="metric-value">100%</span>
+                        <span class="metric-label">Centralizado</span>
+                    </div>
+                    <div class="metric-box">
+                        <span class="metric-value">Zero</span>
+                        <span class="metric-label">Planilhas soltas</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SOBRE NÓS & CTA FINAL -->
+        <section class="vitrine-section vitrine-about">
+            <div class="about-card">
+                <span class="section-eyebrow">Sobre o Projeto</span>
+                <h2>Feito para a realidade da sala de aula</h2>
+                <p>
+                    O <strong>ClassPlanner</strong> nasceu com o propósito de resolver gargalos reais da rotina docente, unindo arquitetura limpa, design minimalista e agilidade no dia a dia escolar.
+                </p>
+                <div class="about-cta">
+                    <a href="{% url 'cadastro' %}" class="btn btn-primary">Começar agora mesmo</a>
+                </div>
+            </div>
+        </section>
+
+    </div>
 </div>
 {% endblock %}

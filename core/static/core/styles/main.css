@@ -28,10 +28,13 @@
 @import url("./pages/configuracoes.css");
 @import url("./pages/detalhe.css");
 @import url("./pages/disciplinas.css");
+@import url("./pages/temas.css");
+@import url("./pages/conteudo.css");
 @import url("./pages/editar_aluno.css");
 @import url("./pages/lista_alunos.css");
 @import url("./pages/matricular.css");
 @import url("./pages/registro_diario.css");
+
 
 
 /* 5. ESTILOS ESPECÍFICOS */

@@ -1,5 +1,5 @@
 body {
-    font-family: 'DM Sans', 'Inter', system-ui, -apple-system, sans-serif;
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
     color: var(--text-body);
     line-height: 1.6;
     background-color: var(--bg-main);

@@ -1,6 +1,7 @@
 :root {
     /* Fundos e Camadas */
     --bg-main: #f8fafc;
+    --back_all: #000000;
     --bg-card: #ffffff;
     --bg-overlay: rgba(15, 23, 42, 0.48);
     
@@ -13,6 +14,23 @@
     /* Cores de Ação */
     --primary-main: #0f172a;
     --primary-hover: #000000;
+
+    /* Cores de destaque */
+    --accent-main: #2563eb;
+    --accent-hover: #1d4ed8;
+    --accent-soft: #eff6ff;
+    --accent-border: #93b4f5;
+    --accent-shadow: rgba(37, 99, 235, 0.09);
+
+    /* Cores de sucesso */
+    --success-main: #16a34a;
+    --success-hover: #15803d;
+    --success-soft: #f0fdf4;
+    --success-border: #bbf7d0;
+
+    /* Cores de alerta / pendente */
+    --warning-main: #d97706;
+    --warning-soft: #fffbeb;
     
     /* Cores de Ação */
     --danger-main: #dc2626;
@@ -37,24 +55,6 @@
     --radius-lg: 12px;
     --transition: all 0.2s ease;
 
-    /* Cores de destaque */
-    --accent-main: #2563eb;
-    --accent-hover: #1d4ed8;
-    --accent-soft: #eff6ff;
-    --accent-border: #93b4f5;
-    --accent-shadow: rgba(37, 99, 235, 0.09);
-
-    /* Cores de sucesso */
-    --success-main: #16a34a;
-    --success-hover: #15803d;
-
-    /* ========================================
-        BACKGROUND ESCURO INTERATIVO
-    ======================================== */
-
-        /* Background escuro interativo */
-        --bg-dark-base: #0b1120;
-        --grid-line: rgba(148, 163, 184, 0.06);
-        --spotlight-color: rgba(37, 99, 235, 0.14);
+    
 }
 

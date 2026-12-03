@@ -4,3 +4,317 @@
     border-radius: var(--radius-sm);
     transition: var(--transition);
 }
+
+/* =========================================
+   PÁGINA DE DISCIPLINAS (pages/disciplinas.css)
+   ========================================= */
+
+.disciplinas-page {
+    padding-top: 2rem;
+    padding-bottom: 4rem;
+}
+
+/* --- Cabeçalho da Página --- */
+.page-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1.5rem;
+    padding-bottom: 1.75rem;
+    margin-bottom: 2rem;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.page-header-info h1 {
+    font-size: 1.875rem;
+    font-weight: 700;
+    color: var(--text-title);
+    letter-spacing: -0.02em;
+    margin-bottom: 0.45rem;
+}
+
+.page-subtitle {
+    font-size: 0.95rem;
+    color: var(--text-muted);
+    line-height: 1.55;
+    max-width: 650px;
+}
+
+.hint-badge {
+    display: inline-block;
+    margin-left: 0.35rem;
+    padding: 0.15rem 0.6rem;
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--accent-main);
+    background-color: var(--accent-soft);
+    border: 1px solid var(--accent-border);
+    border-radius: 999px;
+}
+
+.page-header-actions {
+    flex-shrink: 0;
+}
+
+.page-header-actions .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+/* --- Barra da Seção --- */
+.section-bar {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 1.25rem;
+}
+
+.section-bar h2 {
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: var(--text-title);
+}
+
+.count-pill {
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    background-color: var(--bg-card);
+    border: 1px solid var(--border-color);
+    padding: 0.2rem 0.65rem;
+    border-radius: 999px;
+}
+
+/* --- Grid e Cards de Disciplinas --- */
+.disciplinas-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+    gap: 1.25rem;
+}
+
+.disciplina-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    background-color: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-left: 5px solid var(--card-accent, var(--accent-main));
+    border-radius: var(--radius-lg);
+    padding: 1.35rem 1.4rem;
+    box-shadow: var(--shadow-sm);
+    transition: var(--transition);
+    cursor: pointer;
+    user-select: none;
+}
+
+.disciplina-card:hover {
+    transform: translateY(-3px);
+    border-color: var(--border-hover);
+    border-left-color: var(--card-accent, var(--accent-main));
+    box-shadow: var(--shadow-lg);
+}
+
+.disciplina-card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 0.85rem;
+}
+
+.disciplina-color-info {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+}
+
+.disciplina-color-tag {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    border: 1px solid rgba(15, 23, 42, 0.12);
+    flex-shrink: 0;
+}
+
+.disciplina-hex {
+    font-size: 0.75rem;
+    font-family: monospace;
+    text-transform: uppercase;
+    color: var(--text-muted);
+}
+
+/* Botão Excluir discreto no topo do card */
+.btn-icon-danger {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    border-radius: var(--radius-sm);
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: var(--transition);
+}
+
+.btn-icon-danger:hover {
+    color: var(--danger-main);
+    background-color: var(--danger-bg);
+    border-color: var(--danger-border);
+}
+
+.disciplina-title {
+    font-size: 1.15rem;
+    font-weight: 700;
+    margin-bottom: 1.25rem;
+    line-height: 1.35;
+}
+
+.disciplina-title a {
+    color: var(--text-title);
+    text-decoration: none;
+    transition: var(--transition);
+}
+
+.disciplina-title a:hover {
+    color: var(--accent-main);
+}
+
+.disciplina-card-footer {
+    padding-top: 0.85rem;
+    border-top: 1px solid var(--border-color);
+}
+
+.disciplina-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--accent-main);
+    text-decoration: none;
+    transition: var(--transition);
+}
+
+.disciplina-link:hover {
+    color: var(--accent-hover);
+    gap: 0.65rem;
+}
+
+/* --- Estado Vazio (Empty State) --- */
+.empty-state {
+    grid-column: 1 / -1;
+    text-align: center;
+    padding: 3.5rem 1.5rem;
+    background-color: var(--bg-card);
+    border: 1px dashed var(--border-hover);
+    border-radius: var(--radius-lg);
+}
+
+.empty-state-icon {
+    width: 52px;
+    height: 52px;
+    margin: 0 auto 1rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background-color: var(--accent-soft);
+    color: var(--accent-main);
+}
+
+.empty-state h3 {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--text-title);
+    margin-bottom: 0.4rem;
+}
+
+.empty-state p {
+    font-size: 0.925rem;
+    color: var(--text-muted);
+    max-width: 420px;
+    margin: 0 auto;
+}
+
+/* --- Ajustes Específicos do Modal --- */
+.modal-form .form-group {
+    margin-bottom: 1.25rem;
+}
+
+.modal-form label {
+    display: block;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--text-title);
+    margin-bottom: 0.45rem;
+}
+
+.color-picker-wrapper {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    padding: 0.65rem 0.85rem;
+    background-color: var(--bg-main);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+}
+
+/* Sobrescreve o width: 100% do .form-control global */
+.modal-form .color-input.form-control,
+.modal-form input[type="color"].color-input {
+    width: 46px;
+    min-width: 46px;
+    max-width: 46px;
+    height: 38px;
+    min-height: 38px;
+    padding: 2px;
+    margin: 0;
+    flex: 0 0 46px;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-sm);
+    background-color: var(--bg-card);
+    cursor: pointer;
+}
+
+/* Remove a borda interna padrão do seletor de cor no Chrome/Edge */
+.modal-form input[type="color"].color-input::-webkit-color-swatch-wrapper {
+    padding: 2px;
+}
+
+.modal-form input[type="color"].color-input::-webkit-color-swatch {
+    border: none;
+    border-radius: 4px;
+}
+
+.color-helper {
+    flex: 1;
+    min-width: 0;
+    font-size: 0.8125rem;
+    color: var(--text-muted);
+    line-height: 1.45;
+}
+
+.modal-danger-zone {
+    margin-top: 1rem;
+}
+
+.btn-danger-outline {
+    width: 100%;
+    padding: 0.65rem 1rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--danger-main);
+    background-color: var(--danger-bg);
+    border: 1px solid var(--danger-border);
+    border-radius: var(--radius-md);
+    cursor: pointer;
+    transition: var(--transition);
+}
+
+.btn-danger-outline:hover {
+    background-color: var(--danger-main);
+    color: var(--text-light);
+}

@@ -1,33 +1,416 @@
-/* Seção de destaque no topo */
-.hero-section {
+.vitrine-wrapper {
+    padding: 3.5rem 0 5rem;
+    /* Fundo sutil com grade técnica leve para dar profundidade sem poluir */
+    background-image: radial-gradient(var(--border-color) 1px, transparent 1px);
+    background-size: 24px 24px;
+}
+
+/* --- Hero Section --- */
+.vitrine-hero {
     text-align: center;
-    padding: 64px 16px;
-    margin-bottom: 48px;
-    background-color: #f9fafb;
-    border-radius: 16px;
+    max-width: 820px;
+    margin: 0 auto 5.5rem;
 }
 
-.hero-section h1 {
-    margin-bottom: 16px;
+.vitrine-badge {
+    display: inline-block;
+    padding: 0.35rem 0.9rem;
+    margin-bottom: 1.25rem;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    color: var(--accent-main);
+    background-color: var(--accent-soft);
+    border: 1px solid var(--accent-border);
+    border-radius: 999px;
 }
 
-.hero-section p {
-    color: #4b5563;
-    font-size: 18px;
-    margin-bottom: 32px;
+.vitrine-title {
+    font-size: clamp(2.1rem, 4.5vw, 3.25rem);
+    font-weight: 800;
+    line-height: 1.15;
+    letter-spacing: -0.03em;
+    color: var(--text-title);
+    margin-bottom: 1.25rem;
 }
 
-/* Grid para os cards de funcionalidade */
-.features-grid {
+.vitrine-title .text-highlight {
+    color: var(--accent-main);
+}
+
+.vitrine-subtitle {
+    font-size: 1.125rem;
+    line-height: 1.65;
+    color: var(--text-muted);
+    max-width: 640px;
+    margin: 0 auto 2rem;
+}
+
+.vitrine-actions {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+    margin-bottom: 3.5rem;
+}
+
+.vitrine-actions .btn-lg {
+    padding: 0.8rem 1.75rem;
+    font-size: 0.95rem;
+    font-weight: 600;
+}
+
+/* --- Mockup Ilustrativo da Interface --- */
+.vitrine-mockup {
+    background-color: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-xl);
+    overflow: hidden;
+    text-align: left;
+    transition: var(--transition);
+}
+
+.vitrine-mockup:hover {
+    transform: translateY(-4px);
+    border-color: var(--border-hover);
+}
+
+.mockup-header {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.75rem 1rem;
+    background-color: var(--bg-main);
+    border-bottom: 1px solid var(--border-color);
+}
+
+.mockup-header .dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background-color: var(--border-hover);
+}
+
+.mockup-url {
+    margin-left: 0.75rem;
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    background-color: var(--bg-card);
+    padding: 0.2rem 0.75rem;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-color);
+}
+
+.mockup-body {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-    gap: 32px;
-    padding: 16px 0;
+    grid-template-columns: 56px 1fr;
+    min-height: 220px;
 }
 
-/* Responsividade */
-@media (max-width: 768px) {
-    .hero-section {
-        padding: 32px 16px;
+.mockup-sidebar {
+    background-color: var(--primary-main);
+    padding: 1rem 0.75rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.mockup-nav-item {
+    width: 28px;
+    height: 28px;
+    border-radius: var(--radius-sm);
+    background-color: rgba(255, 255, 255, 0.12);
+}
+
+.mockup-nav-item.active {
+    background-color: var(--accent-main);
+}
+
+.mockup-content {
+    padding: 1.25rem;
+    background-color: var(--bg-main);
+}
+
+.mockup-top-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1.25rem;
+}
+
+.mockup-pill {
+    width: 140px;
+    height: 14px;
+    border-radius: 999px;
+    background-color: var(--border-hover);
+}
+
+.mockup-btn {
+    width: 84px;
+    height: 26px;
+    border-radius: var(--radius-sm);
+    background-color: var(--primary-main);
+}
+
+.mockup-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1rem;
+}
+
+.mockup-card {
+    background-color: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    padding: 1rem;
+    box-shadow: var(--shadow-sm);
+}
+
+.mockup-tag {
+    display: inline-block;
+    font-size: 0.6875rem;
+    font-weight: 600;
+    padding: 0.15rem 0.5rem;
+    border-radius: 4px;
+    margin-bottom: 0.75rem;
+}
+
+.mockup-tag.blue {
+    background-color: var(--accent-soft);
+    color: var(--accent-main);
+}
+
+.mockup-tag.green {
+    background-color: #dcfce7;
+    color: var(--success-main);
+}
+
+.mockup-tag.slate {
+    background-color: var(--bg-main);
+    color: var(--text-body);
+}
+
+.mockup-line {
+    height: 8px;
+    border-radius: 4px;
+    background-color: var(--border-color);
+    margin-bottom: 0.5rem;
+}
+
+.mockup-line.title {
+    width: 75%;
+    height: 10px;
+    background-color: var(--border-hover);
+    margin-bottom: 0.75rem;
+}
+
+.mockup-line.short {
+    width: 50%;
+    margin-bottom: 0;
+}
+
+/* --- Seções Gerais --- */
+.vitrine-section {
+    margin-bottom: 5rem;
+}
+
+.section-header {
+    text-align: center;
+    max-width: 620px;
+    margin: 0 auto 3rem;
+}
+
+.section-eyebrow {
+    display: inline-block;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--accent-main);
+    margin-bottom: 0.5rem;
+}
+
+.section-header h2 {
+    font-size: 1.875rem;
+    font-weight: 700;
+    color: var(--text-title);
+    letter-spacing: -0.02em;
+    margin-bottom: 0.75rem;
+}
+
+.section-header p {
+    color: var(--text-muted);
+    font-size: 1rem;
+    line-height: 1.6;
+}
+
+/* --- Cards de Funcionalidades --- */
+.vitrine-grid-3 {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.5rem;
+}
+
+.feature-card {
+    background-color: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-lg);
+    padding: 2rem 1.75rem;
+    box-shadow: var(--shadow-md);
+    transition: var(--transition);
+}
+
+.feature-card:hover {
+    transform: translateY(-4px);
+    border-color: var(--accent-border);
+    box-shadow: var(--shadow-lg);
+}
+
+.feature-icon {
+    width: 44px;
+    height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: var(--radius-md);
+    background-color: var(--accent-soft);
+    color: var(--accent-main);
+    margin-bottom: 1.25rem;
+}
+
+.feature-card h3 {
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: var(--text-title);
+    margin-bottom: 0.65rem;
+}
+
+.feature-card p {
+    font-size: 0.9375rem;
+    line-height: 1.6;
+    color: var(--text-muted);
+}
+
+/* --- Banner de Objetivo --- */
+.objective-banner {
+    background-color: var(--primary-main);
+    color: var(--text-light);
+    border-radius: var(--radius-lg);
+    padding: 3.25rem 3rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 2.5rem;
+    box-shadow: var(--shadow-lg);
+}
+
+.objective-content {
+    max-width: 580px;
+}
+
+.objective-tag {
+    display: inline-block;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--accent-border);
+    margin-bottom: 0.75rem;
+}
+
+.objective-banner h2 {
+    font-size: 1.75rem;
+    font-weight: 700;
+    line-height: 1.25;
+    color: var(--text-light);
+    margin-bottom: 1rem;
+}
+
+.objective-banner p {
+    font-size: 1rem;
+    line-height: 1.65;
+    color: #cbd5e1;
+}
+
+.objective-banner strong {
+    color: var(--text-light);
+}
+
+.objective-metrics {
+    display: flex;
+    gap: 1.25rem;
+    flex-shrink: 0;
+}
+
+.metric-box {
+    background-color: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: var(--radius-md);
+    padding: 1.25rem 1.5rem;
+    text-align: center;
+    min-width: 135px;
+}
+
+.metric-value {
+    display: block;
+    font-size: 1.65rem;
+    font-weight: 800;
+    color: var(--text-light);
+    margin-bottom: 0.25rem;
+}
+
+.metric-label {
+    font-size: 0.8125rem;
+    color: #94a3b8;
+}
+
+/* --- Sobre Nós / Encerramento --- */
+.vitrine-about {
+    margin-bottom: 0;
+}
+
+.about-card {
+    background-color: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-lg);
+    padding: 3rem 2rem;
+    text-align: center;
+    box-shadow: var(--shadow-sm);
+}
+
+.about-card h2 {
+    font-size: 1.65rem;
+    font-weight: 700;
+    color: var(--text-title);
+    margin-bottom: 1rem;
+}
+
+.about-card p {
+    max-width: 640px;
+    margin: 0 auto 1.75rem;
+    font-size: 1rem;
+    line-height: 1.65;
+    color: var(--text-muted);
+}
+
+/* --- Responsividade --- */
+@media (max-width: 900px) {
+    .vitrine-grid-3,
+    .mockup-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .objective-banner {
+        flex-direction: column;
+        text-align: center;
+        padding: 2.5rem 1.75rem;
+    }
+
+    .objective-metrics {
+        width: 100%;
+        justify-content: center;
     }
 }

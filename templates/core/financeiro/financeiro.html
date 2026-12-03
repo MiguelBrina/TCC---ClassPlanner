@@ -12,12 +12,12 @@
         <header class="page-header">
             <div>
                 <a class="back-link" href="{% url 'detalhe_aluno' aluno.id %}">← Voltar para o aluno</a>
-                <p class="eyebrow">GESTÃO FINANCEIRA</p>
+                <p class="alunos-eyebrow">GESTÃO FINANCEIRA</p>
                 <h1>Financeiro da matrícula</h1>
                 <p class="page-subtitle">Acompanhe cobranças, pagamentos e recibos desta matrícula.</p>
             </div>
             <div class="student-chip">
-                <span class="student-avatar">{{ aluno.nome_completo|slice:":1"|upper }}</span>
+                <span class="aluno-identificacao-avatar">{{ aluno.nome_completo|slice:":1"|upper }}</span>
                 <span>
                     <strong>{{ aluno.nome_completo }}</strong>
                     <small>{{ matricula.disciplina.nome }}</small>
@@ -50,7 +50,7 @@
         <section class="panel settings-panel">
             <div class="section-heading">
                 <div>
-                    <p class="eyebrow">CONFIGURAÇÃO</p>
+                    <p class="alunos-eyebrow">CONFIGURAÇÃO</p>
                     <h2>Valor mensal da matrícula</h2>
                     <p class="muted">Este é o valor sugerido para a criação das próximas mensalidades. Você pode ajustar uma cobrança individual no histórico.</p>
                 </div>
@@ -80,7 +80,7 @@
         <section class="panel consultation-panel">
             <div class="section-heading">
                 <div>
-                    <p class="eyebrow">CONSULTA</p>
+                    <p class="alunos-eyebrow">CONSULTA</p>
                     <h2>Consultar um mês</h2>
                     <p class="muted">Selecione um mês para visualizar a cobrança correspondente. Consultar um mês não confirma pagamento.</p>
                 </div>
@@ -165,7 +165,7 @@
         <section class="panel history-panel">
             <div class="section-heading history-heading">
                 <div>
-                    <p class="eyebrow">ACOMPANHAMENTO</p>
+                    <p class="alunos-eyebrow">ACOMPANHAMENTO</p>
                     <h2>Histórico de mensalidades</h2>
                     <p class="muted">Todas as cobranças desta matrícula, independentemente do mês consultado acima.</p>
                 </div>

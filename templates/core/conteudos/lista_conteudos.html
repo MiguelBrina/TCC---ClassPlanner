@@ -1,107 +1,147 @@
 {% extends "base.html" %}
 {% load static %}
 
-{% block title %}
-    Conteúdos de {{ tema.nome }} - ClassPlanner
+{% block title %}Conteúdos de {{ tema.nome }} - ClassPlanner{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'core/styles/pages/conteudos.css' %}">
 {% endblock %}
 
 {% block content %}
+<div class="container conteudos-page" style="--disciplina-cor: {{ tema.disciplina.cor|default:'#2563eb' }};">
 
-<div class="container">
+    <!-- Cabeçalho com Breadcrumb Completo -->
+    <header class="page-header">
+        <div class="page-header-info">
+            <nav class="breadcrumb" aria-label="Navegação">
+                <a href="{% url 'lista_disciplinas' %}">Disciplinas</a>
+                <span aria-hidden="true">/</span>
+                <a href="{% url 'lista_temas' tema.disciplina.id %}">{{ tema.disciplina.nome }}</a>
+                <span aria-hidden="true">/</span>
+                <span class="breadcrumb-current">{{ tema.nome }}</span>
+            </nav>
 
-    <header>
-        <h1>
-            Conteúdos de {{ tema.nome }}
-        </h1>
+            <div class="title-with-dot">
+                <span class="disciplina-dot" aria-hidden="true"></span>
+                <h1>Conteúdos de {{ tema.nome }}</h1>
+            </div>
 
-        <p>
-            Disciplina: {{ tema.disciplina.nome }}
-        </p>
+            <p class="page-subtitle">
+                Disciplina: <strong>{{ tema.disciplina.nome }}</strong>
+                <span class="hint-badge">Dica: dê 2 cliques no card para editar</span>
+            </p>
+        </div>
 
-        <a
-            href="{% url 'lista_temas' tema.disciplina.id %}"
-            class="btn btn-outline"
-        >
-            Voltar para temas
-        </a>
+        <div class="page-header-actions">
+            <a href="{% url 'lista_temas' tema.disciplina.id %}" class="btn btn-outline">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <line x1="19" y1="12" x2="5" y2="12"></line>
+                    <polyline points="12 19 5 12 12 5"></polyline>
+                </svg>
+                Voltar para temas
+            </a>
+        </div>
     </header>
 
-    <section>
-        <h2>Adicionar conteúdo</h2>
-
+    <!-- Barra Rápida de Adição de Conteúdo -->
+    <section class="add-conteudo-card">
         <form
             method="post"
             action="{% url 'lista_conteudos' tema.id %}"
-            class="conteudo-form"
+            class="conteudo-form inline-add-form"
         >
             {% csrf_token %}
 
-            {{ form.non_field_errors }}
-            {{ form.nome.errors }}
+            <div class="inline-input-group">
+                <label for="id_nome" class="sr-only">Nome do conteúdo</label>
+                <input
+                    type="text"
+                    id="id_nome"
+                    name="nome"
+                    class="form-control"
+                    placeholder="Novo conteúdo (ex: Chaves Primárias e Estrangeiras, Exercícios...)"
+                    value="{{ form.nome.value|default:'' }}"
+                    required
+                >
+            </div>
 
-            <label for="id_nome">
-                Nome do conteúdo
-            </label>
-
-            <input
-                type="text"
-                id="id_nome"
-                name="nome"
-                class="form-control"
-                value="{{ form.nome.value|default:'' }}"
-                required
-            >
-
-            <button
-                type="submit"
-                class="btn btn-primary"
-            >
+            <button type="submit" class="btn btn-primary">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <line x1="12" y1="5" x2="12" y2="19"></line>
+                    <line x1="5" y1="12" x2="19" y2="12"></line>
+                </svg>
                 Adicionar conteúdo
             </button>
         </form>
+
+        {% if form.non_field_errors or form.nome.errors %}
+            <div class="form-errors-box">
+                {{ form.non_field_errors }}
+                {{ form.nome.errors }}
+            </div>
+        {% endif %}
     </section>
 
-    <section>
-        <h2>Conteúdos cadastrados</h2>
+    <!-- Lista de Conteúdos -->
+    <section class="conteudos-section">
+        <div class="section-bar">
+            <h2>Conteúdos cadastrados</h2>
+            <span class="count-pill">{{ conteudos|length }} conteúdo{{ conteudos|length|pluralize }}</span>
+        </div>
 
-        <div
-            class="grid-3"
-            id="conteudos-grid"
-        >
+        <div class="grid-3 conteudos-grid" id="conteudos-grid">
 
             {% for conteudo in conteudos %}
-
                 <article
                     class="card conteudo-card"
                     data-editar-url="{% url 'editar_conteudo' conteudo.id %}"
                     data-id="{{ conteudo.id }}"
                 >
+                    <div class="conteudo-card-top">
+                        <span class="conteudo-index-badge">Tópico {{ forloop.counter|stringformat:"02d" }}</span>
 
-                    <h3 class="card-title">
+                        <form
+                            method="post"
+                            action="{% url 'excluir_conteudo' conteudo.id %}"
+                            class="form-excluir"
+                            data-mensagem="Tem certeza que deseja excluir este conteúdo?"
+                        >
+                            {% csrf_token %}
+                            <button
+                                type="submit"
+                                class="btn-icon-danger"
+                                title="Excluir conteúdo"
+                                aria-label="Excluir {{ conteudo.nome }}"
+                            >
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <polyline points="3 6 5 6 21 6"></polyline>
+                                    <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                                </svg>
+                            </button>
+                        </form>
+                    </div>
+
+                    <h3 class="card-title conteudo-title">
                         {{ conteudo.nome }}
                     </h3>
-
-                    <form
-                        method="post"
-                        action="{% url 'excluir_conteudo' conteudo.id %}"
-                        class="form-excluir"
-                        data-mensagem="Tem certeza que deseja excluir este conteúdo?"
-                    >
-                        {% csrf_token %}
-
-                        <button type="submit">
-                            Excluir
-                        </button>
-                    </form>
 
                 </article>
 
             {% empty %}
-
-                <p class="text-muted">
-                    Nenhum conteúdo cadastrado neste tema.
-                </p>
-
+                <div class="empty-state">
+                    <div class="empty-state-icon">
+                        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                            <line x1="8" y1="6" x2="21" y2="6"></line>
+                            <line x1="8" y1="12" x2="21" y2="12"></line>
+                            <line x1="8" y1="18" x2="21" y2="18"></line>
+                            <line x1="3" y1="6" x2="3.01" y2="6"></line>
+                            <line x1="3" y1="12" x2="3.01" y2="12"></line>
+                            <line x1="3" y1="18" x2="3.01" y2="18"></line>
+                        </svg>
+                    </div>
+                    <h3>Nenhum conteúdo cadastrado neste tema</h3>
+                    <p>Adicione acima os tópicos, atividades ou subtemas que fazem parte de <strong>{{ tema.nome }}</strong>.</p>
+                </div>
             {% endfor %}
 
         </div>
@@ -109,57 +149,53 @@
 
 </div>
 
+<!-- Modal de Edição (IDs e data-attributes preservados para o conteudos.js) -->
 <div
     id="conteudo-modal"
+    class="modal-overlay"
     style="display: none;"
     data-auto-open="{% if edicao_com_erro %}true{% else %}false{% endif %}"
     {% if edicao_com_erro and conteudo_edicao_id %}
         data-editar-url="{% url 'editar_conteudo' conteudo_edicao_id %}"
     {% endif %}
 >
-
     <div class="modal-card">
 
         <div class="modal-header">
-            <h2>
-                Editar conteúdo
-            </h2>
-
+            <h2>Editar conteúdo</h2>
             <button
                 type="button"
                 id="fechar-conteudo-modal"
                 class="btn-close"
                 aria-label="Fechar"
             >
-                X
+                &times;
             </button>
         </div>
 
         <form
             method="post"
             id="conteudo-form-edicao"
+            class="modal-form"
         >
             {% csrf_token %}
 
-            <label for="conteudo-nome">
-                Nome do conteúdo
-            </label>
-
-            <input
-                type="text"
-                id="conteudo-nome"
-                name="nome"
-                class="form-control"
-                value="{{ form_edicao.nome.value|default:'' }}"
-                required
-            >
-
-            {% if edicao_com_erro %}
-                {{ form_edicao.nome.errors }}
-            {% endif %}
+            <div class="form-group">
+                <label for="conteudo-nome">Nome do conteúdo</label>
+                <input
+                    type="text"
+                    id="conteudo-nome"
+                    name="nome"
+                    class="form-control"
+                    value="{{ form_edicao.nome.value|default:'' }}"
+                    required
+                >
+                {% if edicao_com_erro %}
+                    {{ form_edicao.nome.errors }}
+                {% endif %}
+            </div>
 
             <div class="modal-actions">
-
                 <button
                     type="button"
                     id="cancelar-conteudo-modal"
@@ -167,29 +203,28 @@
                 >
                     Cancelar
                 </button>
-
                 <button
                     type="submit"
                     class="btn btn-primary"
                 >
                     Salvar
                 </button>
-
             </div>
         </form>
 
-        <button
-            type="button"
-            id="excluir-conteudo-modal"
-            class="btn btn-outline"
-            style="display: none; width: 100%; margin-top: 16px; color: var(--danger-main); border-color: var(--danger-border);"
-        >
-            Excluir conteúdo
-        </button>
+        <div class="modal-danger-zone">
+            <button
+                type="button"
+                id="excluir-conteudo-modal"
+                class="btn btn-danger-outline"
+                style="display: none;"
+            >
+                Excluir conteúdo
+            </button>
+        </div>
 
     </div>
 </div>
 
 <script src="{% static 'core/js/conteudos.js' %}" defer></script>
-
 {% endblock %}
