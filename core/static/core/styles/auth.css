@@ -312,3 +312,7 @@
     font-weight: 600;
     color: var(--text-body);
 }
+
+.auth-status-card .form-group {
+    text-align: left;
+}

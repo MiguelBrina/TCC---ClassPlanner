@@ -248,10 +248,15 @@
 }
 
 /* --- Cards de Funcionalidades --- */
-.vitrine-grid-3 {
+.vitrine-grid-2 {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(2, 1fr);
     gap: 1.5rem;
+}
+
+.feature-icon.is-success {
+    background-color: var(--success-soft);
+    color: var(--success-main);
 }
 
 .feature-card {
@@ -398,7 +403,7 @@
 
 /* --- Responsividade --- */
 @media (max-width: 900px) {
-    .vitrine-grid-3,
+    .vitrine-grid-2,
     .mockup-grid {
         grid-template-columns: 1fr;
     }

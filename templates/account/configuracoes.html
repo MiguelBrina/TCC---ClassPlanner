@@ -1,259 +1,263 @@
 {% extends "base.html" %}
 {% load static %}
 
-{% block title %}
-    Configurações - ClassPlanner
+{% block title %}Configurações - ClassPlanner{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'core/styles/pages/configuracoes.css' %}">
 {% endblock %}
 
 {% block content %}
-
 <div class="container configuracoes-container">
 
-    <header>
+    <header class="onboarding-header">
+        <span class="onboarding-badge">Preferências</span>
         <h1>Configurações</h1>
-
-        <p>
+        <p class="onboarding-subtitle">
             Personalize sua experiência no ClassPlanner.
         </p>
     </header>
 
-    <!-- DADOS DA CONTA -->
-    <section class="configuracao-card">
+    <div class="configuracoes-stack">
 
-        <h2>Dados da conta</h2>
-
-        <p class="configuracao-descricao">
-            Confira o endereço de e-mail associado à sua conta.
-        </p>
-
-        <div class="form-group">
-
-            <label for="email-conta">
-                E-mail cadastrado
-            </label>
-
-            <input
-                type="email"
-                id="email-conta"
-                value="{{ email_usuario }}"
-                readonly
-            >
-
-        </div>
-
-    </section>
-
-
-    <!-- FORMULÁRIO DE CONFIGURAÇÃO -->
-    <form
-        method="post"
-        id="configuracao-form"
-        class="configuracoes-form"
-    >
-
-        {% csrf_token %}
-
-        {{ form.non_field_errors }}
-
+        <!-- DADOS DA CONTA -->
         <section class="configuracao-card">
-
-            <h2>Nome de exibição</h2>
-
-            <p class="configuracao-descricao">
-                Escolha como seu nome será exibido no sistema.
-            </p>
-
-            {{ form.nome_exibicao.errors }}
-
-            {{ form.nome_exibicao }}
-
-        </section>
-
-        <section class="configuracao-card">
-
-            <h2>Dias da semana</h2>
-
-            <p class="configuracao-descricao">
-                Selecione os dias em que você pretende dar aulas.
-            </p>
-
-            {{ form.dias.errors }}
-
-            <div id="dias-container">
-
-                <button type="button" class="dia" data-dia="segunda">
-                    Segunda
-                </button>
-
-                <button type="button" class="dia" data-dia="terca">
-                    Terça
-                </button>
-
-                <button type="button" class="dia" data-dia="quarta">
-                    Quarta
-                </button>
-
-                <button type="button" class="dia" data-dia="quinta">
-                    Quinta
-                </button>
-
-                <button type="button" class="dia" data-dia="sexta">
-                    Sexta
-                </button>
-
-                <button type="button" class="dia" data-dia="sabado">
-                    Sábado
-                </button>
-
-                <button type="button" class="dia" data-dia="domingo">
-                    Domingo
-                </button>
-
+            <div class="card-step-header">
+                <span class="step-icon" aria-hidden="true">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="2" y="4" width="20" height="16" rx="2"></rect>
+                        <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path>
+                    </svg>
+                </span>
+                <div>
+                    <h2>Dados da conta</h2>
+                    <p class="configuracao-descricao">
+                        Confira o endereço de e-mail associado à sua conta.
+                    </p>
+                </div>
             </div>
 
+            <div class="card-step-body">
+                <div class="form-group">
+                    <label for="email-conta" class="field-label">
+                        E-mail cadastrado
+                        <span class="required-tag">Somente leitura</span>
+                    </label>
+                    <input
+                        type="email"
+                        id="email-conta"
+                        class="input-readonly"
+                        value="{{ email_usuario }}"
+                        readonly
+                    >
+                </div>
+            </div>
         </section>
 
-        <section class="configuracao-card">
-
-            <h2>Horários</h2>
-
-            <p class="configuracao-descricao">
-                Organize os horários disponíveis para sua rotina.
-            </p>
-
-            {{ form.horarios.errors }}
-
-            <div
-                id="horarios-container"
-                class="horarios-container"
-            ></div>
-
-            <button
-                type="button"
-                id="adicionar-horario"
-                class="btn btn-outline"
-            >
-                + Adicionar horário
-            </button>
-
-        </section>
-
-        {{ form.dias }}
-        {{ form.horarios }}
-
-        <div class="configuracoes-acoes">
-
-            <button
-                type="submit"
-                class="btn btn-primary"
-            >
-                Salvar alterações
-            </button>
-
-        </div>
-
-    </form>
-
-
-    <!-- EXCLUSÃO: SOMENTE PARA QUEM JÁ CONFIGUROU A CONTA -->
-    {% if professor.agenda_configurada and professor.nome_exibicao %}
-
-        <section class="configuracao-card configuracao-perigo">
-
-            <h2>Excluir conta</h2>
-
-            <p>
-                A exclusão da conta é permanente e não poderá ser desfeita.
-            </p>
-
-            <button
-                type="button"
-                id="abrir-exclusao"
-                class="btn btn-danger"
-            >
-                Excluir minha conta
-            </button>
-
-        </section>
-
-
-        <!-- MODAL DE CONFIRMAÇÃO -->
-        <div
-            id="modal-exclusao"
-            style="display: none;"
-            data-tem-erros="{% if form_exclusao.errors %}true{% else %}false{% endif %}"
+        <!-- FORMULÁRIO DE CONFIGURAÇÃO -->
+        <form
+            method="post"
+            id="configuracao-form"
+            class="configuracoes-form"
         >
+            {% csrf_token %}
 
-            <div id="modal-conteudo">
+            {% if form.non_field_errors %}
+                <div class="form-errors-box">
+                    {{ form.non_field_errors }}
+                </div>
+            {% endif %}
 
-                <div class="modal-header">
+            <section class="configuracao-card">
+                <div class="card-step-header">
+                    <span class="step-icon" aria-hidden="true">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                            <circle cx="12" cy="7" r="4"></circle>
+                        </svg>
+                    </span>
+                    <div>
+                        <h2>Nome de exibição</h2>
+                        <p class="configuracao-descricao">
+                            Escolha como seu nome será exibido no sistema.
+                        </p>
+                    </div>
+                </div>
 
-                    <h2>Excluir conta</h2>
+                <div class="card-step-body">
+                    {% if form.nome_exibicao.errors %}
+                        <div class="field-errors">{{ form.nome_exibicao.errors }}</div>
+                    {% endif %}
+                    {{ form.nome_exibicao }}
+                </div>
+            </section>
+
+            <section class="configuracao-card">
+                <div class="card-step-header">
+                    <span class="step-icon" aria-hidden="true">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                            <line x1="16" y1="2" x2="16" y2="6"></line>
+                            <line x1="8" y1="2" x2="8" y2="6"></line>
+                            <line x1="3" y1="10" x2="21" y2="10"></line>
+                        </svg>
+                    </span>
+                    <div>
+                        <h2>Dias da semana</h2>
+                        <p class="configuracao-descricao">
+                            Selecione os dias em que você pretende dar aulas.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="card-step-body">
+                    {% if form.dias.errors %}
+                        <div class="field-errors">{{ form.dias.errors }}</div>
+                    {% endif %}
+
+                    <div id="dias-container">
+                        <button type="button" class="dia" data-dia="segunda">Segunda</button>
+                        <button type="button" class="dia" data-dia="terca">Terça</button>
+                        <button type="button" class="dia" data-dia="quarta">Quarta</button>
+                        <button type="button" class="dia" data-dia="quinta">Quinta</button>
+                        <button type="button" class="dia" data-dia="sexta">Sexta</button>
+                        <button type="button" class="dia" data-dia="sabado">Sábado</button>
+                        <button type="button" class="dia" data-dia="domingo">Domingo</button>
+                    </div>
+                </div>
+            </section>
+
+            <section class="configuracao-card">
+                <div class="card-step-header">
+                    <span class="step-icon" aria-hidden="true">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="12" r="10"></circle>
+                            <polyline points="12 6 12 12 16 14"></polyline>
+                        </svg>
+                    </span>
+                    <div>
+                        <h2>Horários</h2>
+                        <p class="configuracao-descricao">
+                            Organize os horários disponíveis para sua rotina.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="card-step-body">
+                    {% if form.horarios.errors %}
+                        <div class="field-errors">{{ form.horarios.errors }}</div>
+                    {% endif %}
+
+                    <div id="horarios-container" class="horarios-container"></div>
 
                     <button
                         type="button"
-                        id="cancelar-exclusao"
-                        class="btn-close"
-                        aria-label="Fechar"
+                        id="adicionar-horario"
+                        class="btn btn-outline btn-add-slot"
                     >
-                        X
+                        + Adicionar horário
                     </button>
-
                 </div>
+            </section>
 
-                <p>
-                    Essa ação é permanente e não poderá ser desfeita.
-                </p>
+            {{ form.dias }}
+            {{ form.horarios }}
 
-                <p>
-                    Para confirmar, digite exatamente seu nome de exibição.
-                </p>
+            <div class="configuracoes-acoes">
+                <button type="submit" class="btn btn-primary btn-save-config">
+                    Salvar alterações
+                </button>
+            </div>
+        </form>
 
-                <form
-                    method="post"
-                    action="{% url 'excluir_conta' %}"
-                >
-
-                    {% csrf_token %}
-
-                    {{ form_exclusao.as_p }}
-
-                    <div class="modal-actions">
-
-                        <button
-                            type="button"
-                            id="cancelar-exclusao-secundario"
-                            class="btn btn-outline"
-                        >
-                            Cancelar
-                        </button>
-
-                        <button
-                            type="submit"
-                            class="btn btn-danger"
-                        >
-                            Excluir minha conta permanentemente
-                        </button>
-
+        <!-- EXCLUSÃO: SOMENTE PARA QUEM JÁ CONFIGUROU A CONTA -->
+        {% if professor.agenda_configurada and professor.nome_exibicao %}
+            <section class="configuracao-card configuracao-perigo">
+                <div class="danger-card-row">
+                    <div class="danger-card-info">
+                        <span class="danger-eyebrow">Zona de perigo</span>
+                        <h2>Excluir conta</h2>
+                        <p class="configuracao-descricao">
+                            A exclusão da conta é permanente e não poderá ser desfeita.
+                        </p>
                     </div>
 
-                </form>
+                    <div class="danger-card-action">
+                        <button
+                            type="button"
+                            id="abrir-exclusao"
+                            class="btn btn-danger"
+                        >
+                            Excluir minha conta
+                        </button>
+                    </div>
+                </div>
+            </section>
 
+            <!-- MODAL DE CONFIRMAÇÃO -->
+            <div
+                id="modal-exclusao"
+                class="modal-overlay"
+                style="display: none;"
+                data-tem-erros="{% if form_exclusao.errors %}true{% else %}false{% endif %}"
+            >
+                <div id="modal-conteudo" class="modal-card modal-danger-card">
+                    <div class="modal-header">
+                        <h2>Excluir conta</h2>
+                        <button
+                            type="button"
+                            id="cancelar-exclusao"
+                            class="btn-close"
+                            aria-label="Fechar"
+                        >
+                            &times;
+                        </button>
+                    </div>
+
+                    <div class="modal-danger-alert">
+                        Essa ação é permanente e não poderá ser desfeita.
+                    </div>
+
+                    <p class="modal-danger-instruction">
+                        Para confirmar, digite exatamente seu nome de exibição (<strong>{{ professor.nome_exibicao }}</strong>).
+                    </p>
+
+                    <form
+                        method="post"
+                        action="{% url 'excluir_conta' %}"
+                        class="modal-exclusao-form"
+                    >
+                        {% csrf_token %}
+
+                        {{ form_exclusao.as_p }}
+
+                        <div class="modal-actions">
+                            <button
+                                type="button"
+                                id="cancelar-exclusao-secundario"
+                                class="btn btn-outline"
+                            >
+                                Cancelar
+                            </button>
+
+                            <button
+                                type="submit"
+                                class="btn btn-danger"
+                            >
+                                Excluir minha conta permanentemente
+                            </button>
+                        </div>
+                    </form>
+                </div>
             </div>
+        {% endif %}
 
-        </div>
-
-    {% endif %}
+    </div>
 
 </div>
 
-<script
-    src="{% static 'account/js/configuracoes.js' %}"
-    defer
-></script>
+<script src="{% static 'account/js/configuracoes.js' %}" defer></script>
 
 {{ form.initial.dias|default:"[]"|json_script:"dias-iniciais" }}
-
 {{ form.initial.horarios|default:"[]"|json_script:"horarios-iniciais" }}
-
 {% endblock %}

@@ -1,20 +1,21 @@
 {% extends "base.html" %}
 {% load static %}
 
-{% block title %}
-    Configuração inicial - ClassPlanner
+{% block title %}Configuração inicial - ClassPlanner{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'core/styles/pages/configuracoes.css' %}">
 {% endblock %}
 
 {% block content %}
-
 <div class="container configuracoes-container">
 
-    <header>
+    <!-- Cabeçalho de Onboarding -->
+    <header class="onboarding-header">
+        <span class="onboarding-badge">Primeiros passos</span>
         <h1>Configure sua agenda</h1>
-
-        <p>
-            Antes de começar, escolha como sua agenda vai funcionar
-            e confirme seu nome de exibição.
+        <p class="onboarding-subtitle">
+            Antes de começar, confirme seu nome de exibição e defina os dias e horários em que você ministra aulas.
         </p>
     </header>
 
@@ -23,122 +24,126 @@
         id="configuracao-form"
         class="configuracoes-form"
     >
-
         {% csrf_token %}
 
-        {{ form.non_field_errors }}
+        {% if form.non_field_errors %}
+            <div class="form-errors-box">
+                {{ form.non_field_errors }}
+            </div>
+        {% endif %}
 
+        <!-- Etapa 1: Nome de Exibição -->
         <section class="configuracao-card">
-
-            <h2>Nome de exibição</h2>
-
-            <p class="configuracao-descricao">
-                Preenchemos este campo com o nome informado no cadastro
-                ou associado à sua conta Google.
-
-                Você pode alterar esse nome para escolher como deseja
-                ser identificado no ClassPlanner.
-            </p>
-
-            <p class="configuracao-descricao">
-                Este campo é obrigatório para continuar.
-            </p>
-
-            {{ form.nome_exibicao.errors }}
-            {{ form.nome_exibicao }}
-
-        </section>
-
-        <section class="configuracao-card">
-
-            <h2>Dias da semana</h2>
-
-            <p class="configuracao-descricao">
-                Selecione os dias que você utiliza para dar aulas.
-            </p>
-
-            {{ form.dias.errors }}
-
-            <div id="dias-container">
-
-                <button type="button" class="dia" data-dia="segunda">
-                    Segunda
-                </button>
-
-                <button type="button" class="dia" data-dia="terca">
-                    Terça
-                </button>
-
-                <button type="button" class="dia" data-dia="quarta">
-                    Quarta
-                </button>
-
-                <button type="button" class="dia" data-dia="quinta">
-                    Quinta
-                </button>
-
-                <button type="button" class="dia" data-dia="sexta">
-                    Sexta
-                </button>
-
-                <button type="button" class="dia" data-dia="sabado">
-                    Sábado
-                </button>
-
-                <button type="button" class="dia" data-dia="domingo">
-                    Domingo
-                </button>
-
+            <div class="card-step-header">
+                <span class="step-number">01</span>
+                <div>
+                    <h2>Nome de exibição</h2>
+                    <p class="configuracao-descricao">
+                        Preenchemos este campo com o nome informado no cadastro ou na sua conta Google. 
+                        Você pode alterá-lo para escolher como será identificado no ClassPlanner.
+                    </p>
+                </div>
             </div>
 
+            <div class="card-step-body">
+                <label for="{{ form.nome_exibicao.id_for_label }}" class="field-label">
+                    Como deseja ser chamado? <span class="required-tag">Obrigatório</span>
+                </label>
+
+                {{ form.nome_exibicao }}
+
+                {% if form.nome_exibicao.errors %}
+                    <div class="field-errors">
+                        {{ form.nome_exibicao.errors }}
+                    </div>
+                {% endif %}
+            </div>
         </section>
 
+        <!-- Etapa 2: Dias da Semana -->
         <section class="configuracao-card">
+            <div class="card-step-header">
+                <span class="step-number">02</span>
+                <div>
+                    <h2>Dias da semana</h2>
+                    <p class="configuracao-descricao">
+                        Selecione os dias em que você costuma dar aulas para estruturar sua grade semanal.
+                    </p>
+                </div>
+            </div>
 
-            <h2>Horários da agenda</h2>
+            <div class="card-step-body">
+                {% if form.dias.errors %}
+                    <div class="field-errors">
+                        {{ form.dias.errors }}
+                    </div>
+                {% endif %}
 
-            <p class="configuracao-descricao">
-                Adicione os horários que aparecerão na sua agenda.
-            </p>
-
-            {{ form.horarios.errors }}
-
-            <div
-                id="horarios-container"
-                class="horarios-container"
-            ></div>
-
-            <button
-                type="button"
-                id="adicionar-horario"
-                class="btn btn-outline"
-            >
-                + Adicionar horário
-            </button>
-
+                <div id="dias-container">
+                    <button type="button" class="dia" data-dia="segunda">Segunda</button>
+                    <button type="button" class="dia" data-dia="terca">Terça</button>
+                    <button type="button" class="dia" data-dia="quarta">Quarta</button>
+                    <button type="button" class="dia" data-dia="quinta">Quinta</button>
+                    <button type="button" class="dia" data-dia="sexta">Sexta</button>
+                    <button type="button" class="dia" data-dia="sabado">Sábado</button>
+                    <button type="button" class="dia" data-dia="domingo">Domingo</button>
+                </div>
+            </div>
         </section>
 
+        <!-- Etapa 3: Horários da Agenda -->
+        <section class="configuracao-card">
+            <div class="card-step-header">
+                <span class="step-number">03</span>
+                <div>
+                    <h2>Horários da agenda</h2>
+                    <p class="configuracao-descricao">
+                        Adicione os blocos de horário que aparecerão na sua agenda diária.
+                    </p>
+                </div>
+            </div>
+
+            <div class="card-step-body">
+                {% if form.horarios.errors %}
+                    <div class="field-errors">
+                        {{ form.horarios.errors }}
+                    </div>
+                {% endif %}
+
+                <div id="horarios-container" class="horarios-container"></div>
+
+                <button
+                    type="button"
+                    id="adicionar-horario"
+                    class="btn btn-outline btn-add-slot"
+                >
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <line x1="12" y1="5" x2="12" y2="19"></line>
+                        <line x1="5" y1="12" x2="19" y2="12"></line>
+                    </svg>
+                    Adicionar horário
+                </button>
+            </div>
+        </section>
+
+        <!-- Inputs ocultos controlados pelo JS -->
         {{ form.dias }}
         {{ form.horarios }}
 
+        <!-- Barra de Conclusão -->
         <div class="configuracoes-acoes">
-
-            <button
-                type="submit"
-                class="btn btn-primary"
-            >
-                Salvar configuração
+            <button type="submit" class="btn btn-primary btn-save-config">
+                Salvar configuração e começar
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <line x1="5" y1="12" x2="19" y2="12"></line>
+                    <polyline points="12 5 19 12 12 19"></polyline>
+                </svg>
             </button>
-
         </div>
 
     </form>
 
 </div>
 
-<script
-    src="{% static 'account/js/configuracao_inicial.js' %}"
-    defer
-></script>
-
+<script src="{% static 'account/js/configuracao_inicial.js' %}" defer></script>
 {% endblock %}
